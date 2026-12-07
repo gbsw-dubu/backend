@@ -1,0 +1,26 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: dubu-mysql
+    ports: ['3306:3306']
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: dubu
+      MYSQL_USER: dubu
+      MYSQL_PASSWORD: dubu
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+    volumes:
+      - dubu-mysql:/var/lib/mysql
+      # 볼륨이 비어 있을 때(최초 실행)만 돈다.
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-udubu', '-pdubu']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  dubu-mysql:

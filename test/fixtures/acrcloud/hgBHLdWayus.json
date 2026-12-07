@@ -1,0 +1,1297 @@
+{
+  "id": "9a90d614-017b-4f2e-be08-edbad9ce61c8",
+  "name": "[𝐏𝐥𝐚𝐲𝐥𝐢𝐬𝐭] 시차",
+  "duration": 3003,
+  "uri": "youtube:video:hgBHLdWayus",
+  "url": "https://www.youtube.com/watch?v=hgBHLdWayus",
+  "data_type": "youtube",
+  "engine": 1,
+  "count": 1,
+  "state": 1,
+  "detail": "",
+  "created_at": "2026-12-07T06:40:20.000000Z",
+  "updated_at": "2026-12-07T06:43:30.000000Z",
+  "total": 1,
+  "results": {
+    "music": [
+      {
+        "offset": 0,
+        "played_duration": 194,
+        "type": "traverse",
+        "result": {
+          "artists": [
+            {
+              "name": "우원재"
+            }
+          ],
+          "duration_ms": 196000,
+          "external_metadata": {
+            "spotify": {
+              "artists": [
+                {
+                  "id": "5a8EJtOEbUJDF4RX3mKK02",
+                  "name": "Woo"
+                },
+                {
+                  "id": "2e4G04F77jxVuDYo44TCSm",
+                  "name": "Loco"
+                },
+                {
+                  "id": "3kPEBSt7qgVoRZSbIXMr7W",
+                  "name": "GRAY"
+                }
+              ],
+              "track": {
+                "name": "We Are",
+                "id": "2SMq0lOqCTHayWa9juoI0d"
+              },
+              "album": {
+                "id": "67d43ZuedVWtZMc4nOm90J",
+                "name": "We Are"
+              }
+            },
+            "deezer": {
+              "artists": [
+                {
+                  "id": "61305632",
+                  "name": "Woo"
+                },
+                {
+                  "id": "208931",
+                  "name": "Loco"
+                },
+                {
+                  "id": "96571",
+                  "name": "Gray"
+                }
+              ],
+              "track": {
+                "name": "We Are",
+                "id": "618352422"
+              },
+              "album": {
+                "id": "84542842",
+                "name": "We Are"
+              }
+            }
+          },
+          "sample_begin_time_offset_ms": 0,
+          "sample_end_time_offset_ms": 194000,
+          "db_begin_time_offset_ms": 0,
+          "db_end_time_offset_ms": 194000,
+          "result_from": 3,
+          "title": "시차 (We Are) (Feat. 로꼬 & GRAY)",
+          "album": {
+            "name": "시차 (We Are)"
+          },
+          "label": "CJ E&M MUSIC",
+          "release_date": "2017-09-04",
+          "genres": [
+            {
+              "name": "World Music"
+            }
+          ],
+          "external_ids": {
+            "isrc": "KRC711700028",
+            "upc": "8809534467462"
+          },
+          "score": 100,
+          "acrid": "9534030b4787ca420fbc58f42b670ffd"
+        }
+      },
+      {
+        "offset": 200,
+        "played_duration": 208,
+        "type": "traverse",
+        "result": {
+          "artists": [
+            {
+              "name": "지코 (ZICO)"
+            }
+          ],
+          "duration_ms": 217000,
+          "external_metadata": {
+            "youtube": {
+              "vid": "SVCnivlXrhg"
+            },
+            "musicbrainz": {
+              "track": {
+                "id": "c5374b32-bf72-4d61-8587-ae1c9b52444b"
+              }
+            },
+            "deezer": {
+              "artists": [
+                {
+                  "id": "369105",
+                  "langs": [
+                    {
+                      "code": "en",
+                      "name": "ZICO"
+                    },
+                    {
+                      "code": "ja-hrkt",
+                      "name": "ジコ"
+                    },
+                    {
+                      "code": "ja-jpan",
+                      "name": "ZICO"
+                    },
+                    {
+                      "code": "ko",
+                      "name": "지코"
+                    },
+                    {
+                      "code": "ko-kr",
+                      "name": "지코 (ZICO)"
+                    },
+                    {
+                      "code": "ko-latn",
+                      "name": "ZICO"
+                    },
+                    {
+                      "code": "ko-hang",
+                      "name": "지코"
+                    }
+                  ],
+                  "name": "ZICO"
+                }
+              ],
+              "track": {
+                "name": "actually",
+                "id": "2236332787"
+              },
+              "album": {
+                "id": "429257337",
+                "name": "THINKING Part.1"
+              }
+            },
+            "spotify": {
+              "artists": [
+                {
+                  "id": "4XpUIb8uuNlIWVKmgKZXC0",
+                  "name": "ZICO"
+                }
+              ],
+              "track": {
+                "name": "actually",
+                "id": "7u2fcMmCUvboH1G2nYQFRP"
+              },
+              "album": {
+                "id": "0yRTfpYIoHqPmmijU9GZGd",
+                "name": "THINKING Part.1"
+              }
+            }
+          },
+          "sample_begin_time_offset_ms": 200000,
+          "sample_end_time_offset_ms": 408000,
+          "db_begin_time_offset_ms": 5960,
+          "db_end_time_offset_ms": 213960,
+          "result_from": 1,
+          "title": "걘 아니야",
+          "label": "Universal Music LLC",
+          "release_date": "2019-11-06",
+          "album": {
+            "name": "THINKING Part.1"
+          },
+          "external_ids": {
+            "isrc": "KRA381904336",
+            "upc": "08804775134968"
+          },
+          "score": 100,
+          "acrid": "5e320b2a97c77478f4a4c6a4879fd355",
+          "genres": [
+            {
+              "name": "K-POP"
+            }
+          ]
+        }
+      },
+      {
+        "offset": 410,
+        "played_duration": 189,
+        "type": "traverse",
+        "result": {
+          "artists": [
+            {
+              "name": "프라이머리"
+            }
+          ],
+          "duration_ms": 194040,
+          "external_metadata": {
+            "spotify": {
+              "artists": [
+                {
+                  "name": "Primary",
+                  "id": "4SzdnPcqjZG3g2k7w9H1uU"
+                },
+                {
+                  "name": "Zion.T",
+                  "id": "5HenzRvMtSrgtvU16XAoby"
+                },
+                {
+                  "name": "최자",
+                  "id": "5B0lsjmGWH2CiZSsCvKFGX"
+                }
+              ],
+              "track": {
+                "name": "? (물음표) (feat. 최자 of 다이나믹듀오, Zion.T)",
+                "id": "1PDfg5XSNpgC7Od0iMozfE"
+              },
+              "album": {
+                "id": "289VTvlFMv3xlwBK7vOJDx",
+                "name": "Primary and the Messengers"
+              }
+            },
+            "deezer": {
+              "artists": [
+                {
+                  "name": "Primary",
+                  "id": "1659773"
+                },
+                {
+                  "name": "Zion.T",
+                  "id": "4990400"
+                },
+                {
+                  "name": "최자",
+                  "id": "4990417"
+                }
+              ],
+              "track": {
+                "name": "? (물음표) (feat. 최자 of 다이나믹듀오, Zion.T)",
+                "id": "70516618"
+              },
+              "album": {
+                "id": "6921750",
+                "name": "Primary and the Messengers"
+              }
+            }
+          },
+          "sample_begin_time_offset_ms": 410000,
+          "sample_end_time_offset_ms": 599000,
+          "db_begin_time_offset_ms": 0,
+          "db_end_time_offset_ms": 189000,
+          "result_from": 1,
+          "title": "? (물음표) (Feat. 최자 of 다이나믹듀오, Zion.T)",
+          "album": {
+            "name": "Primary And The Messengers LP"
+          },
+          "label": "Amoeba Culture",
+          "release_date": "2013-08-02",
+          "genres": [
+            {
+              "name": "Asia"
+            },
+            {
+              "name": "Hip Hop"
+            }
+          ],
+          "external_ids": {
+            "isrc": "USA2P1341401",
+            "upc": "0887158541087"
+          },
+          "score": 100,
+          "acrid": "9a38f73b3dbf1e3b13a00fee5b7958e5"
+        }
+      },
+      {
+        "offset": 603,
+        "played_duration": 223,
+        "type": "traverse",
+        "result": {
+          "artists": [
+            {
+              "name": "Beenzino"
+            }
+          ],
+          "duration_ms": 223680,
+          "external_metadata": {
+            "youtube": {
+              "vid": "08h8u8Z9iJQ"
+            },
+            "deezer": {
+              "artists": [
+                {
+                  "name": "Beenzino",
+                  "id": "4990404"
+                }
+              ],
+              "track": {
+                "name": "Aqua Man",
+                "id": "527096782"
+              },
+              "album": {
+                "id": "68143052",
+                "name": "24: 26 (5th Anniversary Remaster Edition)"
+              }
+            },
+            "spotify": {
+              "artists": [
+                {
+                  "id": "7IrDIIq3j04exsiF3Z7CPg",
+                  "name": "Beenzino"
+                }
+              ],
+              "track": {
+                "name": "Aqua Man",
+                "id": "61hkiZv8Ur9AUBrHXYuai1"
+              },
+              "album": {
+                "id": "7eaR08LzRS8EOKXBWMzaqV",
+                "name": "2 4 : 2 6"
+              }
+            }
+          },
+          "sample_begin_time_offset_ms": 603000,
+          "sample_end_time_offset_ms": 826000,
+          "db_begin_time_offset_ms": 0,
+          "db_end_time_offset_ms": 223000,
+          "result_from": 1,
+          "title": "Aqua Man",
+          "album": {
+            "name": "2 4 : 2 6"
+          },
+          "label": "Genie Music Corporation, Stone Music Entertainment",
+          "release_date": "2012-07-03",
+          "score": 100,
+          "genres": [
+            {
+              "id": 116,
+              "name": "Rap/Hip Hop"
+            }
+          ],
+          "acrid": "d074702f7f0456b0d3ffaac5ca7b8dd6",
+          "external_ids": {
+            "isrc": "KRA341606934",
+            "upc": "0190296701528"
+          }
+        }
+      },
+      {
+        "offset": 827,
+        "played_duration": 222,
+        "type": "traverse",
+        "result": {
+          "artists": [
+            {
+              "name": "GongGongGoo009"
+            }
+          ],
+          "duration_ms": 224130,
+          "external_metadata": {
+            "youtube": {
+              "vid": "TOljbmvbZpE"
+            },
+            "deezer": {
+              "artists": [
+                {
+                  "id": "81249192",
+                  "name": "GongGongGoo009"
+                }
+              ],
+              "track": {
+                "name": "Walk",
+                "id": "1702809957"
+              },
+              "album": {
+                "id": "306926607",
+                "name": "UU"
+              }
+            },
+            "spotify": {
+              "artists": [
+                {
+                  "id": "1xI51JmMVnw1XVCPeA4eiY",
+                  "name": "GongGongGoo009"
+                }
+              ],
+              "track": {
+                "name": "Walk",
+                "id": "1DLRADcDkzhnTTAxyo5AXn"
+              },
+              "album": {
+                "id": "0HJYPPI7xfr7qNcmmZhxp1",
+                "name": "UU"
+              }
+            }
+          },
+          "sample_begin_time_offset_ms": 827000,
+          "sample_end_time_offset_ms": 1049000,
+          "db_begin_time_offset_ms": 3200,
+          "db_end_time_offset_ms": 225200,
+          "result_from": 1,
+          "title": "Walk",
+          "album": {
+            "name": "UU"
+          },
+          "label": "GongGongGoo009",
+          "external_ids": {
+            "isrc": "KRMIM2211478",
+            "upc": "8809851794630"
+          },
+          "release_date": "2022-03-31",
+          "score": 100,
+          "acrid": "d9e04d2aa54711ea1a821c34328a57ad"
+        }
+      },
+      {
+        "offset": 1051,
+        "played_duration": 189,
+        "type": "traverse",
+        "result": {
+          "acrid": "b046c5c1df58f1e06e4804f4472356bb",
+          "external_ids": {
+            "upc": "8809691066829",
+            "isrc": "KRNAR1709235"
+          },
+          "external_metadata": {
+            "deezer": {
+              "album": {
+                "id": "381196717",
+                "name": "Boat"
+              },
+              "track": {
+                "name": "Boat",
+                "id": "2040345077"
+              },
+              "artists": [
+                {
+                  "langs": [
+                    {
+                      "code": "ko-hang",
+                      "name": "죠지"
+                    },
+                    {
+                      "code": "ja-jpan",
+                      "name": "George"
+                    },
+                    {
+                      "code": "ja-latn",
+                      "name": "George"
+                    },
+                    {
+                      "code": "zh-hant",
+                      "name": "歐鎮灝(George)"
+                    },
+                    {
+                      "code": "ja-hrkt",
+                      "name": "ジョージ"
+                    },
+                    {
+                      "code": "zh-hans",
+                      "name": "欧镇灏(George)"
+                    },
+                    {
+                      "code": "ko-kr",
+                      "name": "죠지"
+                    },
+                    {
+                      "code": "ja-kana",
+                      "name": "スティーヴジョージ"
+                    },
+                    {
+                      "code": "en",
+                      "name": "George"
+                    },
+                    {
+                      "code": "ko",
+                      "name": "죠지"
+                    },
+                    {
+                      "code": "ja",
+                      "name": "ジョージ"
+                    }
+                  ],
+                  "id": "66148",
+                  "name": "George"
+                }
+              ]
+            },
+            "spotify": {
+              "album": {
+                "id": "02uMD7AxTNi2Af2H4DxfPO",
+                "name": "Boat"
+              },
+              "track": {
+                "name": "Boat",
+                "id": "34HSEUn4YGAFBW9OHGIkU7"
+              },
+              "artists": [
+                {
+                  "id": "2pRZp2WxvnWWiSPcSSYkNV",
+                  "name": "george"
+                }
+              ]
+            },
+            "youtube": {
+              "vid": "lAx7C_uUhFo"
+            }
+          },
+          "result_from": 1,
+          "label": "CRAFT AND JUN",
+          "artists": [
+            {
+              "name": "GEØRGE"
+            }
+          ],
+          "title": "Boat",
+          "album": {
+            "name": "Boat"
+          },
+          "release_date": "2017-11-17",
+          "genres": [
+            {
+              "name": "World Music"
+            }
+          ],
+          "score": 100,
+          "duration_ms": 191000,
+          "db_begin_time_offset_ms": 1660,
+          "db_end_time_offset_ms": 190660,
+          "sample_begin_time_offset_ms": 1051000,
+          "sample_end_time_offset_ms": 1240000
+        }
+      },
+      {
+        "offset": 1241,
+        "played_duration": 229,
+        "type": "traverse",
+        "result": {
+          "acrid": "75cc8b945e622374c7d5cfb273dd60e7",
+          "external_ids": {
+            "upc": "8804775097522",
+            "isrc": "KRC711800041"
+          },
+          "external_metadata": {
+            "deezer": {
+              "album": {
+                "id": "357658367",
+                "name": "It Takes Time"
+              },
+              "track": {
+                "name": "It Takes Time (Feat. Colde)",
+                "id": "1918541167"
+              },
+              "artists": [
+                {
+                  "id": "208931",
+                  "name": "Loco"
+                },
+                {
+                  "id": "13423415",
+                  "name": "Colde"
+                }
+              ]
+            },
+            "spotify": {
+              "album": {
+                "id": "0xXGOAjE8NhRvFhMrQaRDS",
+                "name": "It Takes Time"
+              },
+              "track": {
+                "name": "It Takes Time (Feat. Colde)",
+                "id": "3mNbGPCLCxia3yvwWp2P51"
+              },
+              "artists": [
+                {
+                  "id": "2e4G04F77jxVuDYo44TCSm",
+                  "name": "Loco"
+                },
+                {
+                  "id": "3VQDqjQ4wJyw8PzpGdlZpB",
+                  "name": "Colde"
+                }
+              ]
+            },
+            "youtube": {
+              "vid": "YfQzz00Oc_M"
+            }
+          },
+          "result_from": 1,
+          "release_date": "2018-10-07",
+          "artists": [
+            {
+              "name": "로꼬"
+            }
+          ],
+          "title": "시간이 들겠지 (Feat. Colde)",
+          "score": 100,
+          "album": {
+            "name": "시간이 들겠지"
+          },
+          "genres": [
+            {
+              "id": 16,
+              "name": "Musique asiatique"
+            }
+          ],
+          "label": "AOMG",
+          "duration_ms": 231602,
+          "db_begin_time_offset_ms": 0,
+          "db_end_time_offset_ms": 229000,
+          "sample_begin_time_offset_ms": 1241000,
+          "sample_end_time_offset_ms": 1470000
+        }
+      },
+      {
+        "offset": 1473,
+        "played_duration": 219,
+        "type": "traverse",
+        "result": {
+          "acrid": "6e85a88693b7a219e9db46eca4fa20ed",
+          "external_ids": {
+            "upc": "8809603541185",
+            "isrc": "KRA491800267"
+          },
+          "external_metadata": {
+            "deezer": {
+              "album": {
+                "id": "60451572",
+                "name": "School Rapper2 Team-Battle Part 3"
+              },
+              "track": {
+                "name": "Bar Code (Prod. GroovyRoom)",
+                "id": "481423132"
+              },
+              "artists": [
+                {
+                  "id": "14476941",
+                  "name": "HAON"
+                },
+                {
+                  "id": "14476943",
+                  "name": "Vinxen"
+                }
+              ]
+            },
+            "spotify": {
+              "album": {
+                "id": "5gzRcFZt1zI7Vpxq3N14vL",
+                "name": "School Rapper 2 Team-Battle Part 3"
+              },
+              "track": {
+                "name": "Bar Code (Prod. GroovyRoom)",
+                "id": "0el9gNyGpY6xGwOkPwKsPR"
+              },
+              "artists": [
+                {
+                  "id": "2krUNMgFZYm5s4Nn0g91W9",
+                  "name": "HAON"
+                },
+                {
+                  "id": "4T6xiCykTP9rCNaEPU7D4q",
+                  "name": "VINXEN"
+                },
+                {
+                  "id": "29HqjVbJr3vsc2l6BTI4eB",
+                  "name": "GroovyRoom"
+                }
+              ]
+            }
+          },
+          "result_from": 1,
+          "release_date": "2018-03-31",
+          "score": 100,
+          "artists": [
+            {
+              "name": "김하온(HAON), 빈첸(VINXEN)"
+            }
+          ],
+          "label": "Stone Music Entertainment",
+          "album": {
+            "name": "고등래퍼2 팀대항전 Part 3"
+          },
+          "title": "바코드 (Prod. GroovyRoom)",
+          "genres": [
+            {
+              "name": "K-Pop"
+            }
+          ],
+          "db_end_time_offset_ms": 220060,
+          "duration_ms": 222000,
+          "db_begin_time_offset_ms": 1060,
+          "sample_begin_time_offset_ms": 1473000,
+          "sample_end_time_offset_ms": 1692000
+        }
+      },
+      {
+        "offset": 1693,
+        "played_duration": 230,
+        "type": "traverse",
+        "result": {
+          "acrid": "c85105fcde6f13fbf6322b90e7b1e698",
+          "external_ids": {
+            "upc": "0887158540974",
+            "isrc": "USA2P1341291"
+          },
+          "external_metadata": {
+            "deezer": {
+              "album": {
+                "id": "6921739",
+                "name": "자니 - Single"
+              },
+              "track": {
+                "name": "자니 (feat. Dynamicduo)",
+                "id": "70516508"
+              },
+              "artists": [
+                {
+                  "name": "Dynamic Duo",
+                  "id": "113479"
+                },
+                {
+                  "name": "Primary",
+                  "id": "1659773"
+                }
+              ]
+            },
+            "spotify": {
+              "album": {
+                "id": "0xudxd8zkFjBNrnxAYSYEU",
+                "name": "자니 - Single"
+              },
+              "track": {
+                "name": "자니 (feat. Dynamicduo)",
+                "id": "5qQeKwoqmnc9qAvXjBKITg"
+              },
+              "artists": [
+                {
+                  "name": "Primary",
+                  "id": "4SzdnPcqjZG3g2k7w9H1uU"
+                },
+                {
+                  "name": "Dynamic Duo",
+                  "id": "4nvFFLtv7ZqoTr83387uK4"
+                }
+              ]
+            },
+            "youtube": {
+              "vid": "y0Gsicz-6cI"
+            }
+          },
+          "result_from": 3,
+          "release_date": "2013-07-28",
+          "title": "자니 (Feat. DYNAMICDUO)",
+          "album": {
+            "name": "자니"
+          },
+          "sample_end_time_offset_ms": 1923000,
+          "artists": [
+            {
+              "name": "프라이머리"
+            }
+          ],
+          "genres": [
+            {
+              "name": "Asia"
+            },
+            {
+              "name": "Hip Hop"
+            }
+          ],
+          "db_end_time_offset_ms": 230000,
+          "label": "Amoeba Culture",
+          "duration_ms": 234216,
+          "db_begin_time_offset_ms": 0,
+          "sample_begin_time_offset_ms": 1693000,
+          "score": 100
+        }
+      },
+      {
+        "offset": 1930,
+        "played_duration": 190,
+        "type": "traverse",
+        "result": {
+          "acrid": "6395a8ae171a66c477b0e41bb9402773",
+          "external_ids": {
+            "upc": "8809704410885",
+            "isrc": "KRE131900133"
+          },
+          "external_metadata": {
+            "deezer": {
+              "album": {
+                "name": ""
+              },
+              "track": {
+                "name": "METEOR",
+                "id": "822740052"
+              },
+              "artists": [
+                {
+                  "id": "12786195",
+                  "name": "Changmo"
+                }
+              ]
+            },
+            "spotify": {
+              "album": {
+                "id": "7ybEq8ZLOtsH2VwdIrjNri",
+                "name": "Boyhood"
+              },
+              "track": {
+                "name": "METEOR",
+                "id": "4g6XOg9rvB55GCTJcYchOG"
+              },
+              "artists": [
+                {
+                  "id": "3hvinNZRzTLoREmqFiKr1b",
+                  "name": "CHANGMO"
+                }
+              ]
+            },
+            "youtube": {
+              "vid": "_50jtkDnObw"
+            }
+          },
+          "result_from": 1,
+          "release_date": "2019-12-18",
+          "artists": [
+            {
+              "name": "CHANGMO"
+            }
+          ],
+          "title": "METEOR",
+          "label": "Genie Music Corporation, Stone Music Entertainment",
+          "album": {
+            "name": "Boyhood"
+          },
+          "score": 100,
+          "genres": [
+            {
+              "name": "K-Pop"
+            }
+          ],
+          "duration_ms": 197120,
+          "db_begin_time_offset_ms": 5680,
+          "db_end_time_offset_ms": 195680,
+          "sample_begin_time_offset_ms": 1930000,
+          "sample_end_time_offset_ms": 2120000
+        }
+      },
+      {
+        "offset": 2122,
+        "played_duration": 141,
+        "type": "traverse",
+        "result": {
+          "album": {
+            "langs": [
+              {
+                "name": "느린심장박동 (feat. Ja Mezz)",
+                "code": "ko-hang"
+              }
+            ],
+            "id": "A10302B00051445576",
+            "name": "느린심장박동"
+          },
+          "label": "OUTLIVE",
+          "external_metadata": {
+            "deezer": {
+              "track": {
+                "name": "Slow Heartbeat (feat. Ja Mezz)",
+                "id": "811887702"
+              },
+              "album": {
+                "id": "119612092",
+                "name": "Slow Heartbeat (feat. Ja Mezz)"
+              },
+              "artists": [
+                {
+                  "id": "366259",
+                  "name": "Layone"
+                },
+                {
+                  "id": "7832790",
+                  "name": "Ja Mezz"
+                }
+              ]
+            },
+            "spotify": {
+              "track": {
+                "name": "Slow Heartbeat (feat. Ja Mezz)",
+                "id": "3dDSzDCa39eiDRLMyl3xoE"
+              },
+              "album": {
+                "id": "3hG55Ai7IYlLfHmFpVRXcN",
+                "name": "Slow Heartbeat (feat. Ja Mezz)"
+              },
+              "artists": [
+                {
+                  "id": "2TTGZUWJg6LIOWsmCEgKCZ",
+                  "name": "Layone"
+                },
+                {
+                  "id": "1q1Fe4tXiu1Weq4U0uhqPi",
+                  "name": "Ja Mezz"
+                }
+              ]
+            }
+          },
+          "distributors": ["Warner Music Group"],
+          "artists": [
+            {
+              "name": "래원(Layone)"
+            }
+          ],
+          "langs": [
+            {
+              "name": "느린심장박동 (feat. Ja Mezz)",
+              "code": "ko-hang"
+            }
+          ],
+          "score": 98,
+          "external_ids": {
+            "isrc": "KRMIM1921307",
+            "upc": "0190295303334"
+          },
+          "acrid": "c641b62f221ef7755b7bd2dc25804192",
+          "genres": [
+            {
+              "name": "Rap/Hip Hop"
+            }
+          ],
+          "language": "ko",
+          "release_date": "2019-11-20",
+          "duration_ms": 145000,
+          "db_end_time_offset_ms": 141000,
+          "sample_begin_time_offset_ms": 2122000,
+          "sample_end_time_offset_ms": 2263000,
+          "result_from": 1,
+          "db_begin_time_offset_ms": 0,
+          "title": "느린심장박동 (Feat. Ja Mezz)"
+        }
+      },
+      {
+        "offset": 2265,
+        "played_duration": 225,
+        "type": "traverse",
+        "result": {
+          "album": {
+            "name": "MISS ME OR DISS ME"
+          },
+          "label": "(주)로엔엔터테인먼트",
+          "external_metadata": {
+            "spotify": {
+              "track": {
+                "name": "Scandal (feat.The channels)",
+                "id": "4wvbVvxrHn1gAkpRrFNp0y"
+              },
+              "album": {
+                "id": "4JCq967rN8Lz3m00yWLu1l",
+                "name": "MISS ME OR DISS ME"
+              },
+              "artists": [
+                {
+                  "name": "Mc Mong",
+                  "id": "6gEWl778wJTkq4Uk5eBvgD"
+                }
+              ]
+            },
+            "deezer": {
+              "track": {
+                "name": "Scandal",
+                "id": "1031341092"
+              },
+              "album": {
+                "id": "162671792",
+                "name": "MISS ME OR DISS ME"
+              },
+              "artists": [
+                {
+                  "name": "Mc Mong",
+                  "id": "2562991"
+                },
+                {
+                  "name": "The Channels",
+                  "id": "93328"
+                }
+              ]
+            }
+          },
+          "artists": [
+            {
+              "name": "MC몽"
+            }
+          ],
+          "external_ids": {
+            "isrc": "KRA381209130",
+            "upc": "8804775058189"
+          },
+          "score": 100,
+          "acrid": "de893024e91d2ac8006a0b4cf810fa0a",
+          "genres": [
+            {
+              "id": 16,
+              "name": "Asian Music"
+            }
+          ],
+          "release_date": "2014-11-02",
+          "duration_ms": 229459,
+          "db_end_time_offset_ms": 231640,
+          "sample_begin_time_offset_ms": 2265000,
+          "sample_end_time_offset_ms": 2490000,
+          "result_from": 1,
+          "db_begin_time_offset_ms": 6640,
+          "title": "격정적인 열애설 (Feat. The Channels)"
+        }
+      },
+      {
+        "offset": 2493,
+        "played_duration": 198,
+        "type": "traverse",
+        "result": {
+          "album": {
+            "name": "고등래퍼3 팀대항전 Part 1"
+          },
+          "external_ids": {
+            "isrc": "KRA491900168",
+            "upc": "8809658311177"
+          },
+          "duration_ms": 205730,
+          "sample_begin_time_offset_ms": 2493000,
+          "artists": [
+            {
+              "name": "Lil tachi, 호치키스 (김호진)"
+            }
+          ],
+          "score": 100,
+          "label": "Genie Music Corporation",
+          "release_date": "2019-03-16",
+          "acrid": "c9add8f1927c3a0103e9018848d48584",
+          "genres": [
+            {
+              "name": "TV Soundtracks"
+            }
+          ],
+          "language": "ko",
+          "db_begin_time_offset_ms": 0,
+          "db_end_time_offset_ms": 198000,
+          "sample_end_time_offset_ms": 2691000,
+          "result_from": 1,
+          "external_metadata": {
+            "spotify": {
+              "track": {
+                "name": "Snow",
+                "id": "6XxLPhFdHkDawOGfMrEQBF"
+              },
+              "album": {
+                "id": "7qcoMu6uGHljYqBOliPETJ",
+                "name": "School Rapper3 Team-Battle, Pt. 1"
+              },
+              "artists": [
+                {
+                  "name": "Lil tachi",
+                  "id": "4uqXu5Qybes6RYP8ThjoEV"
+                },
+                {
+                  "name": "HOTCHKISS",
+                  "id": "4ang1laReM5X7wATItbxwQ"
+                }
+              ]
+            },
+            "youtube": {
+              "vid": "-ZZ90fD86ok"
+            },
+            "deezer": {
+              "track": {
+                "name": "Snow (Instrumental)",
+                "id": "664360632"
+              },
+              "album": {
+                "id": "93433822",
+                "name": "School Rapper3 Instrumental"
+              },
+              "artists": [
+                {
+                  "name": "Lil tachi",
+                  "id": "61582522"
+                },
+                {
+                  "name": "Hotchkiss",
+                  "id": "5130618"
+                }
+              ]
+            }
+          },
+          "title": "눈 (Prod. 기리보이)"
+        }
+      },
+      {
+        "offset": 2697,
+        "played_duration": 188,
+        "type": "traverse",
+        "result": {
+          "label": "Amoeba Culture",
+          "acrid": "c54a8e6e5f618f870e005ae897d4a8f5",
+          "duration_ms": 189000,
+          "title": "No Make Up",
+          "album": {
+            "name": "No Make Up"
+          },
+          "external_ids": {
+            "isrc": "USA2P1542697",
+            "upc": "0889326431022"
+          },
+          "artists": [
+            {
+              "name": "Zion.T"
+            }
+          ],
+          "score": 100,
+          "external_metadata": {
+            "deezer": {
+              "track": {
+                "name": "No Make Up",
+                "id": "109769914"
+              },
+              "album": {
+                "id": "11436010",
+                "name": "No Make Up - Single"
+              },
+              "artists": [
+                {
+                  "langs": [
+                    {
+                      "name": "DJ Dopsh",
+                      "code": "ko-kr"
+                    },
+                    {
+                      "name": "자이언티",
+                      "code": "ko"
+                    },
+                    {
+                      "name": "ザイオン・ティー",
+                      "code": "ja-hrkt"
+                    },
+                    {
+                      "name": "Zion.T",
+                      "code": "ja-jpan"
+                    },
+                    {
+                      "name": "زيون تي",
+                      "code": "ar"
+                    },
+                    {
+                      "name": "자이언티",
+                      "code": "ko-kore"
+                    },
+                    {
+                      "name": "Zion.T",
+                      "code": "en"
+                    }
+                  ],
+                  "id": "4990400",
+                  "name": "Zion.T"
+                }
+              ]
+            },
+            "spotify": {
+              "track": {
+                "name": "No Make Up",
+                "id": "6yEfq48XkEzCg0TwY6Hhkb"
+              },
+              "album": {
+                "id": "5vudrVEnoTqgAgATgafUL2",
+                "name": "No Make Up - Single"
+              },
+              "artists": [
+                {
+                  "name": "Zion.T",
+                  "id": "5HenzRvMtSrgtvU16XAoby"
+                }
+              ]
+            },
+            "youtube": {
+              "vid": "WByHhfduFLI"
+            },
+            "musicbrainz": {
+              "track": {
+                "id": "635bbad9-1b8c-4441-afdc-e284070b645b"
+              }
+            }
+          },
+          "sample_end_time_offset_ms": 2885000,
+          "genres": [
+            {
+              "name": "R&B"
+            }
+          ],
+          "release_date": "2015-10-12",
+          "db_begin_time_offset_ms": 0,
+          "db_end_time_offset_ms": 188000,
+          "result_from": 3,
+          "sample_begin_time_offset_ms": 2697000
+        }
+      },
+      {
+        "offset": 2890,
+        "played_duration": 111,
+        "type": "traverse",
+        "result": {
+          "album": {
+            "name": "u da best"
+          },
+          "label": "Universal Music LLC",
+          "artists": [
+            {
+              "name": "YS Block"
+            }
+          ],
+          "score": 100,
+          "external_metadata": {
+            "spotify": {
+              "track": {
+                "name": "u da best",
+                "id": "0UlDYtoyaUuqMipGfhuFOu"
+              },
+              "album": {
+                "id": "03oOR3E53Jcq6HyiSR69vg",
+                "name": "u da best"
+              },
+              "artists": [
+                {
+                  "id": "2aAPX4v8MAh1oPWiDKfBM2",
+                  "name": "YS Block"
+                }
+              ]
+            },
+            "deezer": {
+              "track": {
+                "name": "u da best",
+                "id": "4277877952"
+              },
+              "album": {
+                "id": "1075557932",
+                "name": "u da best"
+              },
+              "artists": [
+                {
+                  "id": "142280782",
+                  "name": "YS Block"
+                }
+              ]
+            }
+          },
+          "external_ids": {
+            "isrc": "KRA382603897",
+            "upc": "08804775428821"
+          },
+          "acrid": "cb8794c740b9ebc820e098df6dfd90b7",
+          "genres": [
+            {
+              "name": "K-POP"
+            }
+          ],
+          "release_date": "2026-09-19",
+          "duration_ms": 116000,
+          "db_end_time_offset_ms": 114340,
+          "sample_begin_time_offset_ms": 2890000,
+          "sample_end_time_offset_ms": 3001000,
+          "result_from": 1,
+          "db_begin_time_offset_ms": 3340,
+          "title": "u da best"
+        }
+      }
+    ]
+  },
+  "deepright": false
+}

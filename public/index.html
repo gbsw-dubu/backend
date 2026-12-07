@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dubu API 테스트</title>
+<style>
+  body { font: 14px/1.5 -apple-system, system-ui, sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 20px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; padding: 8px; font-size: 14px; }
+  button { padding: 8px 14px; font-size: 14px; cursor: pointer; }
+  .samples { margin: 8px 0 16px; font-size: 13px; color: #555; }
+  .samples button { padding: 2px 8px; font-size: 12px; margin: 2px; }
+  .box { border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin: 12px 0; }
+  .status { font-size: 18px; font-weight: 600; }
+  .err { color: #c00; }
+  .ok { color: #080; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid #eee; padding: 4px 6px; text-align: left; }
+  .MATCHED { color: #080; } .NOT_FOUND { color: #c00; } .PENDING { color: #999; }
+  pre { background: #f6f6f6; padding: 8px; overflow: auto; max-height: 320px; font-size: 12px; }
+  #log div { font-family: ui-monospace, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>YouTube 플리 → Spotify 변환 API 테스트</h1>
+
+<form id="form">
+  <input id="url" placeholder="YouTube 플리 영상 URL (예: https://youtu.be/영상ID)">
+  <button>변환 요청</button>
+</form>
+<div class="samples">
+  mock 시나리오 (<code>*_DRIVER=mock</code>일 때만 의미 있음. 실제 모드에서는 없는 영상이라 실패):
+  <button data-url="https://youtu.be/aBcDeFgHiJk">설명란</button>
+  <button data-url="https://www.youtube.com/watch?v=cmtDeFgHiJk">댓글</button>
+  <button data-url="https://youtu.be/acrDeFgHiJk">음원 인식</button>
+  <button data-url="https://youtu.be/noneeFgHiJk">곡 없음</button>
+  <button data-url="https://youtu.be/goneeFgHiJk">삭제된 영상</button>
+  <button data-url="https://youtu.be/ytdneFgHiJk">YouTube 장애</button>
+  <button data-url="https://www.youtube.com/playlist?list=PL123">재생목록 URL</button>
+  <button data-url="https://vimeo.com/123">잘못된 URL</button>
+  <button id="random">새 videoId</button>
+</div>
+
+<div class="box" id="result" hidden>
+  <div><span class="status" id="status"></span> <span id="http"></span></div>
+  <div id="video"></div>
+  <div id="progress"></div>
+  <div id="playlist"></div>
+  <div id="error" class="err"></div>
+  <table id="tracks"></table>
+</div>
+
+<details class="box"><summary>마지막 응답 JSON</summary><pre id="json"></pre></details>
+<details class="box" open><summary>요청 로그</summary><div id="log"></div></details>
+
+<script>
+const API = '/api/v1';
+const $ = (id) => document.getElementById(id);
+let pollTimer = null;
+let pollStarted = 0;
+
+function log(text) {
+  const d = document.createElement('div');
+  d.textContent = `${new Date().toLocaleTimeString()}  ${text}`;
+  $('log').prepend(d);
+}
+
+async function call(method, path, body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = await res.json().catch(() => null);
+  const loc = res.headers.get('Location');
+  const retry = res.headers.get('Retry-After');
+  log(`${method} ${path} → ${res.status}${loc ? `  Location: ${loc}` : ''}${retry ? `  Retry-After: ${retry}` : ''}`);
+  $('json').textContent = JSON.stringify(json, null, 2);
+  return { status: res.status, json };
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function render(httpStatus, c) {
+  $('result').hidden = false;
+  $('http').textContent = `(HTTP ${httpStatus}${c.cached !== undefined ? `, cached: ${c.cached}` : ''})`;
+  $('status').textContent = c.status;
+  $('status').className = 'status ' + (c.status === 'FAILED' ? 'err' : c.status === 'COMPLETED' ? 'ok' : '');
+  $('video').innerHTML = c.video ? `🎬 ${esc(c.video.title)} — ${esc(c.video.channelTitle)} · 출처: ${esc(c.source ?? '-')}` : '';
+  $('progress').textContent = c.progress ? `Spotify 검색 ${c.progress.processedTracks} / ${c.progress.totalTracks}` : '';
+  $('playlist').innerHTML = c.playlist
+    ? `✅ <a href="${esc(c.playlist.url)}" target="_blank" rel="noopener">${esc(c.playlist.name)}</a> (${c.playlist.trackCount}곡) · 찾음 ${c.stats.matchedTracks} / 못 찾음 ${c.stats.unmatchedTracks}`
+    : '';
+  $('error').textContent = c.error ? `${c.error.code}: ${c.error.message} (retryable: ${c.error.retryable})` : '';
+  $('tracks').innerHTML = c.tracks.length
+    ? '<tr><th>#</th><th>시작</th><th>아티스트</th><th>제목</th><th>상태</th><th>Spotify</th></tr>' +
+      c.tracks.map((t) => `<tr><td>${t.position}</td><td>${t.startSec ?? ''}</td><td>${esc(t.artist)}</td><td>${esc(t.title)}</td>
+        <td class="${t.matchStatus}">${t.matchStatus}</td>
+        <td>${t.spotify ? `<a href="${esc(t.spotify.url)}" target="_blank" rel="noopener">${esc(t.spotify.title)} – ${esc(t.spotify.artists.join(', '))}</a>` : ''}</td></tr>`).join('')
+    : '';
+}
+
+function renderHttpError(httpStatus, json) {
+  $('result').hidden = false;
+  $('http').textContent = `(HTTP ${httpStatus})`;
+  $('status').textContent = '요청 거절';
+  $('status').className = 'status err';
+  for (const id of ['video', 'progress', 'playlist', 'tracks']) $(id).innerHTML = '';
+  const e = json?.error;
+  $('error').textContent = e ? `${e.code}: ${e.message}` : '알 수 없는 오류';
+}
+
+async function poll(id) {
+  const { status, json } = await call('GET', `/conversions/${id}`);
+  if (status !== 200) {
+    renderHttpError(status, json);
+    localStorage.removeItem('conversionId');
+    return;
+  }
+  render(status, json);
+  if (json.pollAfterMs == null) {
+    localStorage.removeItem('conversionId');
+    return;
+  }
+  if (Date.now() - pollStarted > 10 * 60 * 1000) {
+    $('error').textContent = '10분이 지나도 끝나지 않았습니다. 나중에 다시 확인해 주세요.';
+    return;
+  }
+  pollTimer = setTimeout(() => poll(id), json.pollAfterMs);
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearTimeout(pollTimer);
+  const { status, json } = await call('POST', '/conversions', { youtubeUrl: $('url').value });
+  if (status === 200) return render(status, json);
+  if (status === 202) {
+    render(status, json);
+    localStorage.setItem('conversionId', json.conversionId);
+    pollStarted = Date.now();
+    pollTimer = setTimeout(() => poll(json.conversionId), json.pollAfterMs);
+    return;
+  }
+  renderHttpError(status, json);
+});
+
+document.querySelectorAll('.samples button[data-url]').forEach((b) =>
+  b.addEventListener('click', () => { $('url').value = b.dataset.url; }));
+
+$('random').addEventListener('click', () => {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const id = 'r' + Array.from({ length: 10 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  $('url').value = `https://youtu.be/${id}`;
+});
+
+// 앱을 다시 연 것처럼, 저장해 둔 작업이 있으면 이어서 조회
+const saved = localStorage.getItem('conversionId');
+if (saved) { pollStarted = Date.now(); poll(saved); }
+</script>
+</body>
+</html>
