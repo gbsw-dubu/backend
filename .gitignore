@@ -11,3 +11,4 @@ coverage
 *.db-wal
 *.db-shm
 bin/
+youtube-cookies.txt
