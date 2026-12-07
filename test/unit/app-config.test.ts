@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AppConfig } from '../../src/common/config/app-config.js';
 
-const base = { DATABASE_URL: 'mysql://user:pass@localhost:3306/db' };
+const base = { DATABASE_URL: 'file:./test.db' };
 const realSpotify = {
   SPOTIFY_DRIVER: 'real',
   SPOTIFY_CLIENT_ID: 'id',
@@ -63,7 +63,11 @@ describe('AppConfig', () => {
     );
   });
 
-  it('필수 값이 없으면 부팅 단계에서 실패한다', () => {
-    expect(() => new AppConfig({})).toThrow();
+  it('값이 잘못되면 부팅 단계에서 실패한다', () => {
+    expect(() => new AppConfig({ RECOGNITION_DRIVER: 'shazam' })).toThrow();
+  });
+
+  it('DB 주소가 없으면 기본 SQLite 파일을 쓴다', () => {
+    expect(new AppConfig({}).databaseUrl).toBe('file:./dubu.db');
   });
 });

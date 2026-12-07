@@ -13,8 +13,8 @@
   },
   "license": "ISC",
   "scripts": {
-    "build": "nest build",
-    "start": "node --env-file-if-exists=.env dist/main.js",
+    "build": "node scripts/install-yt-dlp.mjs && nest build",
+    "start": "prisma migrate deploy && node --env-file-if-exists=.env dist/main.js",
     "dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -22,7 +22,6 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:e2e": "vitest run --project e2e",
-    "db:up": "docker compose up -d --wait mysql",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "spotify:auth": "node --env-file-if-exists=.env scripts/spotify-auth.ts",
@@ -33,10 +32,11 @@
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
-    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
+    "prisma": "^7.10.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"
@@ -53,11 +53,17 @@
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
-    "prisma": "^7.10.1",
     "supertest": "^7.3.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "unplugin-swc": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true,
+    "@swc/core@1.16.30": true,
+    "fsevents": false
   }
 }

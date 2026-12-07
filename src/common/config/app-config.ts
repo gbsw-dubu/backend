@@ -8,7 +8,7 @@ const optionalString = z
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
-  DATABASE_URL: z.string().min(1),
+  DATABASE_URL: z.string().min(1).default('file:./dubu.db'),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 
   YOUTUBE_DRIVER: driver.default('mock'),

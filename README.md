@@ -1,14 +1,13 @@
 # dubu backend
 
-YouTube 플리 영상 URL → Spotify 플레이리스트 변환 API. NestJS + Prisma + MySQL, TypeScript.
+YouTube 플리 영상 URL → Spotify 플레이리스트 변환 API. NestJS + Prisma + SQLite, TypeScript.
 
 ## 실행
 
 ```bash
 cp .env.example .env      # 처음 한 번
 npm install               # prisma generate까지 같이 돈다
-npm run db:up             # MySQL 8.4 컨테이너 (Docker Desktop 필요)
-npm run db:migrate        # 마이그레이션 적용
+npm run db:deploy         # SQLite 파일(dubu.db) 만들고 마이그레이션 적용
 npm run dev               # http://localhost:3000
 ```
 
@@ -18,17 +17,24 @@ npm run dev               # http://localhost:3000
 - 음원 인식(AudD): `.env`에 `RECOGNITION_DRIVER=audd`와 `AUDD_API_TOKEN`(https://dashboard.audd.io)을 넣는다. 영상 음원을 내려받으려면 `yt-dlp`가 필요하다(`brew install yt-dlp`).
 - 음원 인식(ACRCloud, 예비): `RECOGNITION_DRIVER=acrcloud`. 컨테이너는 `npm run acrcloud:setup`으로 만든다(`.env`에 `ACRCLOUD_TOKEN`을 먼저 넣는다. 콘솔 Account → Developer Settings에서 File Scanning 권한으로 발급)
 
-| 명령                 | 하는 일                                                 |
-| -------------------- | ------------------------------------------------------- |
-| `npm test`           | 단위 + e2e 테스트 (e2e는 `dubu_test` DB, mock 드라이버) |
-| `npm run test:unit`  | 파서·매처·URL·응답 변환 단위 테스트만 (DB 불필요)       |
-| `npm run typecheck`  | src·test·scripts 타입 검사                              |
-| `npm run lint`       | ESLint                                                  |
-| `npm run build`      | `dist/`로 빌드, `npm start`로 실행                      |
-| `npm run db:migrate` | 스키마 바꾼 뒤 마이그레이션 생성·적용                   |
+| 명령                 | 하는 일                                            |
+| -------------------- | -------------------------------------------------- |
+| `npm test`           | 단위 + e2e 테스트 (e2e는 `test.db`, mock 드라이버) |
+| `npm run test:unit`  | 파서·매처·URL·응답 변환 단위 테스트만 (DB 불필요)  |
+| `npm run typecheck`  | src·test·scripts 타입 검사                         |
+| `npm run lint`       | ESLint                                             |
+| `npm run build`      | `dist/`로 빌드, `npm start`로 실행                 |
+| `npm run db:migrate` | 스키마 바꾼 뒤 마이그레이션 생성·적용              |
 
-> 이미 있던 MySQL 볼륨이면 `docker/mysql-init`(shadow DB 권한, `dubu_test` 생성)이 돌지 않는다. 그때는 한 번만:
-> `docker exec -i dubu-mysql mysql -uroot -proot < docker/mysql-init/01-grant.sql`
+## 배포 (weirdhost, https://api.choies.kr)
+
+서버는 Git 저장소를 받아 `npm ci` → `npm run build` → `npm start` 순으로 돈다.
+
+- `npm run build`: Linux 서버에 yt-dlp가 없으면 공식 단일 실행 파일을 `bin/yt-dlp`로 받고 빌드한다.
+- `npm start`: 마이그레이션을 적용(`dubu.db`가 없으면 만든다)한 뒤 서버를 띄운다.
+- 게이트웨이가 HTTPS를 처리하고 `PORT` 환경 변수로 포트를 준다. `.env`에 `PORT`를 적지 않는다.
+- 서버의 `.env`는 패널 파일관리에서 직접 만든다. `.env.example`을 바탕으로 키를 넣고 `TRUST_PROXY=1`로 둔다(게이트웨이가 준 `X-Real-IP`로 요청 수를 센다).
+- CORS는 모든 출처에 열려 있다. 쿠키·인증을 쓰지 않는 API라서다.
 
 ## 구조 (Spring Boot에 대응시키면)
 

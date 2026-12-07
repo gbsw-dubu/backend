@@ -18,21 +18,29 @@ interface Window {
 export class PostRateLimitGuard implements CanActivate {
   private readonly windows = new Map<string, Window>();
   private readonly limit: number;
+  private readonly behindProxy: boolean;
 
   constructor(config: AppConfig) {
     this.limit = config.postRateLimitPerMinute;
+    this.behindProxy = config.trustProxy > 0;
     setInterval(() => this.removeExpiredWindows(), WINDOW_MS).unref();
   }
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<Request>();
-    const window = this.currentWindow(request.ip ?? 'unknown');
+    const window = this.currentWindow(this.clientIp(request));
     window.count += 1;
     if (window.count <= this.limit) return true;
 
     const retryAfterSec = Math.max(1, Math.ceil((window.startedAt + WINDOW_MS - Date.now()) / 1000));
     context.switchToHttp().getResponse<Response>().setHeader('Retry-After', String(retryAfterSec));
     throw ApiException.rateLimited(retryAfterSec);
+  }
+
+  /** 게이트웨이(weirdhost 등)는 방문자 IP를 X-Real-IP에 담아 준다. 프록시 뒤가 아니면 위조할 수 있으니 믿지 않는다. */
+  private clientIp(request: Request): string {
+    const realIp = this.behindProxy ? request.headers['x-real-ip'] : undefined;
+    return (typeof realIp === 'string' && realIp) || request.ip || 'unknown';
   }
 
   private currentWindow(ip: string): Window {

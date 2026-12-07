@@ -6,3 +6,8 @@ src/generated
 .DS_Store
 coverage
 *.log
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+bin/

@@ -11,6 +11,8 @@ export function configureApp(app: NestExpressApplication): void {
 
   // 프록시 뒤에서 req.ip가 실제 클라이언트 IP가 되도록 한다. (요청 수 제한에 쓴다)
   app.set('trust proxy', config.trustProxy);
+  // 모바일 앱·웹 어디서든 부를 수 있게 연다. 쿠키·인증을 쓰지 않는 API라 출처를 가리지 않는다.
+  app.enableCors();
   app.useStaticAssets(join(import.meta.dirname, '..', 'public'));
   app.useGlobalFilters(new ApiExceptionFilter());
   app.useGlobalPipes(new ValidationPipe({ transform: true, exceptionFactory: toInvalidRequest }));

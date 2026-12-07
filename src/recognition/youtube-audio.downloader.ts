@@ -1,7 +1,8 @@
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { RecognitionError } from './recognition.client.js';
 
@@ -12,6 +13,8 @@ const FORMAT = 'bestaudio[abr<=80]/bestaudio';
 /** 이보다 긴 영상은 내려받지 않는다. AudD 요청 수 한도(MAX_CHUNKS)와 맞춘 값. */
 export const MAX_VIDEO_SEC = 3 * 60 * 60;
 const DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
+/** 서버는 scripts/install-yt-dlp.sh가 받은 bin/yt-dlp를, 개발 환경은 PATH의 yt-dlp를 쓴다. */
+const YT_DLP = existsSync('bin/yt-dlp') ? resolve('bin/yt-dlp') : 'yt-dlp';
 
 export interface AudioFile {
   path: string;
@@ -33,8 +36,11 @@ export class YtDlpAudioDownloader implements AudioDownloader {
 
     try {
       const { stdout } = await execFileAsync(
-        'yt-dlp',
+        YT_DLP,
         [
+          // YouTube의 JS 검증을 풀 런타임. 이 서버를 돌리는 Node를 그대로 쓴다.
+          '--js-runtimes',
+          `node:${process.execPath}`,
           '--no-playlist',
           '--quiet',
           '--no-warnings',

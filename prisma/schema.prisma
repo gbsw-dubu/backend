@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "sqlite"
 }
 
 enum ConversionStatus {
@@ -33,29 +33,29 @@ enum MatchStatus {
 }
 
 model Conversion {
-  id      String           @id @default(uuid(4)) @db.Char(36)
-  videoId String           @db.VarChar(11)
+  id      String           @id @default(uuid(4))
+  videoId String
   status  ConversionStatus @default(QUEUED)
   source  TrackSource?
 
   /// 같은 영상 요청을 하나로 묶는 키(= videoId). 처리 중이거나 결과를 재사용할 동안만 채워지고,
-  /// 다시 처리해야 할 때 NULL로 비운다. MySQL UNIQUE는 NULL을 여러 개 허용한다.
-  dedupKey String? @unique @db.VarChar(11)
+  /// 다시 처리해야 할 때 NULL로 비운다. UNIQUE는 NULL을 여러 개 허용한다.
+  dedupKey String? @unique
 
   /// mock 드라이버로 만든 결과. 실제 모드와 서로의 캐시로 재사용하지 않는다.
   isMock Boolean
 
-  videoTitle   String? @db.VarChar(500)
-  channelTitle String? @db.VarChar(255)
-  thumbnailUrl String? @db.VarChar(500)
+  videoTitle   String?
+  channelTitle String?
+  thumbnailUrl String?
 
-  playlistSpotifyId  String? @db.VarChar(64)
-  playlistUrl        String? @db.VarChar(255)
-  playlistName       String? @db.VarChar(255)
+  playlistSpotifyId  String?
+  playlistUrl        String?
+  playlistName       String?
   playlistTrackCount Int?
 
-  errorCode      String?  @db.VarChar(40)
-  errorMessage   String?  @db.VarChar(500)
+  errorCode      String?
+  errorMessage   String?
   errorRetryable Boolean?
 
   /// 캐시 응답마다 갱신. 플레이리스트 한도 정리 순서의 기준.
@@ -73,22 +73,22 @@ model Conversion {
 }
 
 model Track {
-  id           String     @id @default(uuid(4)) @db.Char(36)
-  conversionId String     @db.Char(36)
+  id           String     @id @default(uuid(4))
+  conversionId String
   conversion   Conversion @relation(fields: [conversionId], references: [id], onDelete: Cascade)
 
   position    Int
   startSec    Int?
-  rawText     String      @db.VarChar(500)
-  title       String      @db.VarChar(255)
-  artist      String?     @db.VarChar(255)
+  rawText     String
+  title       String
+  artist      String?
   matchStatus MatchStatus @default(PENDING)
 
-  spotifyTrackId String? @db.VarChar(64)
-  spotifyUri     String? @db.VarChar(80)
-  spotifyTitle   String? @db.VarChar(255)
+  spotifyTrackId String?
+  spotifyUri     String?
+  spotifyTitle   String?
   spotifyArtists Json?
-  spotifyUrl     String? @db.VarChar(255)
+  spotifyUrl     String?
 
   @@unique([conversionId, position])
   @@map("tracks")
