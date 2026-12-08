@@ -1,3 +1,5 @@
+import { countApiCall } from './api-usage.js';
+
 /** 재시도 간격: 1초, 2초, 4초 */
 const RETRY_DELAYS_MS = [1000, 2000, 4000];
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -27,6 +29,7 @@ export async function fetchWithRetry(
     if (attempt > 0) await sleep(delaysMs[attempt - 1] ?? 0);
 
     try {
+      countApiCall(url);
       const response = await fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
       if (!shouldRetry(response)) return response;
       lastFailure = `HTTP ${response.status}`;

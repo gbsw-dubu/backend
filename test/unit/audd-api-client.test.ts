@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { emptyApiUsage, runWithApiUsage } from '../../src/common/http/api-usage.js';
 import { AuddApiClient } from '../../src/recognition/audd-api.client.js';
 import { RecognitionError } from '../../src/recognition/recognition.client.js';
 import type { AudioDownloader } from '../../src/recognition/youtube-audio.downloader.js';
@@ -19,6 +20,7 @@ describe('AuddApiClient', () => {
     downloader = {
       download: async () => ({
         path,
+        durationSec: 125,
         remove: async () => {
           removed++;
         },
@@ -55,6 +57,24 @@ describe('AuddApiClient', () => {
     expect(form.get('api_token')).toBe('token');
     expect(form.get('file')).toBeInstanceOf(Blob);
     expect(removed).toBe(1);
+  });
+
+  it('요청 1회와 영상 길이만큼(1분에 1요청) 차감된 요청 수를 센다', async () => {
+    stubFetch({ status: 'success', result: [] });
+    const usage = emptyApiUsage();
+    await runWithApiUsage(usage, () => new AuddApiClient('token', downloader).recognize('abc'));
+
+    expect(usage).toMatchObject({ audd: 1, auddUnits: 3 });
+  });
+
+  it('AudD가 거절하면 차감된 요청은 세지 않는다', async () => {
+    stubFetch({ status: 'error', error: { error_code: 902, error_message: 'the limit was reached' } });
+    const usage = emptyApiUsage();
+    await runWithApiUsage(usage, () => new AuddApiClient('token', downloader).recognize('abc')).catch(
+      () => {},
+    );
+
+    expect(usage).toMatchObject({ audd: 1, auddUnits: 0 });
   });
 
   it('AudD가 오류를 주면 RecognitionError를 던지고 음원은 지운다', async () => {

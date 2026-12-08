@@ -41,6 +41,15 @@ describe('findBestMatch', () => {
     expect(search).toHaveBeenCalledTimes(3);
   });
 
+  it('allowSwap이 false면 뒤집어서 찾지 않는다', async () => {
+    const search = fakeSearch({ '시차|우원재': [candidate('시차', ['우원재'])] });
+    const match = await findBestMatch(search, { title: '우원재', artist: '시차' }, { allowSwap: false });
+
+    expect(match).toBeNull();
+    expect(search).toHaveBeenCalledTimes(2);
+    expect(search).not.toHaveBeenCalledWith({ title: '시차', artist: '우원재' });
+  });
+
   it('제목이 비슷하지 않으면 매칭하지 않는다', async () => {
     const search = fakeSearch({ '밤편지|아이유': [candidate('Blueming', ['아이유'])] });
     expect(await findBestMatch(search, { title: '밤편지', artist: '아이유' })).toBeNull();

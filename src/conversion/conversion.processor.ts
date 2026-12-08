@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { AppConfig } from '../common/config/app-config.js';
+import { emptyApiUsage, runWithApiUsage } from '../common/http/api-usage.js';
 import type { Track } from '../generated/prisma/client.js';
 import { TrackSource } from '../generated/prisma/enums.js';
 import {
@@ -8,6 +9,7 @@ import {
   RecognitionError,
   type RecognizedSong,
 } from '../recognition/recognition.client.js';
+import { memoizeLookups, type SpotifyLookups } from '../spotify/memoized-lookups.js';
 import { SPOTIFY_CLIENT, type SpotifyClient, SpotifyError } from '../spotify/spotify.client.js';
 import { findBestMatch, type MatchResult, type TrackCandidate } from '../track/track-matcher.js';
 import { type FoundTrack, fromRecognized, mergeWithRecognition } from '../track/track-merge.js';
@@ -62,12 +64,15 @@ export class ConversionProcessor {
     const conversion = await this.repository.findById(conversionId);
     if (!conversion) return;
 
+    const usage = emptyApiUsage();
     try {
-      await this.run(conversion);
+      await runWithApiUsage(usage, () => this.run(conversion));
     } catch (error) {
       const failure = this.toFailure(error);
       await this.repository.fail(conversionId, failure);
       this.logger.log(`${conversionId} FAILED ${failure.code}: ${failure.message}`);
+    } finally {
+      await this.repository.saveApiUsage(conversionId, usage);
     }
   }
 
@@ -77,7 +82,7 @@ export class ConversionProcessor {
     const trackList = await this.findTrackList(id, videoId, video);
 
     await this.repository.startMatching(id, trackList.source, trackList.tracks);
-    const matchedUris = await this.matchTracks(id, trackList.tracks);
+    const matchedUris = await this.matchTracks(conversion, trackList.tracks);
 
     await this.createPlaylist(conversion, video, matchedUris);
     this.logger.log(`${id} COMPLETED (${matchedUris.length}/${trackList.tracks.length}곡)`);
@@ -166,38 +171,57 @@ export class ConversionProcessor {
    * 곡마다 Spotify에서 찾아 결과를 저장하고, 찾은 곡의 URI를 돌려준다. 진행률은 저장된 결과 수로 계산된다.
    * @param found startMatching에 넘긴 목록. 저장된 곡과 같은 순서다.
    */
-  private async matchTracks(id: string, found: FoundTrack[]): Promise<string[]> {
+  private async matchTracks({ id, isMock }: ConversionWithTracks, found: FoundTrack[]): Promise<string[]> {
     const uris: string[] = [];
     const saved = await this.repository.findTracks(id);
+    const lookups = memoizeLookups(this.spotify);
 
     for (const [index, track] of saved.entries()) {
-      const uri = await this.matchTrack(track, found[index]);
+      const uri = await this.matchTrack(track, found[index], lookups, isMock);
       if (uri) uris.push(uri);
     }
     return uris;
   }
 
   /**
+   * 0. 인식 단서가 없는 곡은 다른 변환에서 같은 이름으로 찾은 곡을 그대로 쓴다. 검색하지 않는다.
    * 1. 음원 인식이 알려 준 Spotify 곡 ID
    * 2. 인식된 이름. 그 이름이 적힌 언어로 찾고, 아티스트가 다른 곡은 받지 않는다.
    * 3. 저장된 이름(설명란·댓글에 적힌 것, 없으면 인식된 것). 기본 언어로 찾는다.
    *    AudD는 영문 이름을 주지만 "? (물음표)"처럼 한글 제목만 있는 곡도 섞여 있다.
    */
-  private async matchTrack(track: Track, hint: FoundTrack | undefined): Promise<string | null> {
+  private async matchTrack(
+    track: Track,
+    hint: FoundTrack | undefined,
+    lookups: SpotifyLookups,
+    isMock: boolean,
+  ): Promise<string | null> {
     const recognized = hint?.recognized;
-    const byId = recognized?.spotifyTrackId ? await this.spotify.getTrack(recognized.spotifyTrackId) : null;
+    const previous = recognized
+      ? null
+      : await this.repository.findPreviousMatch(track.title, track.artist, isMock);
+    if (previous) {
+      await this.saveMatch(track, previous.candidate, previous.swapped);
+      return previous.candidate.uri;
+    }
+
+    const byId = recognized?.spotifyTrackId ? await lookups.getTrack(recognized.spotifyTrackId) : null;
     if (byId) {
       await this.saveMatch(track, byId, false);
       return byId.uri;
     }
 
-    const byRecognizedName = recognized && (await this.searchRecognized(recognized));
+    const byRecognizedName = recognized && (await this.searchRecognized(recognized, lookups));
     if (byRecognizedName) {
       await this.saveMatch(track, byRecognizedName.candidate, false);
       return byRecognizedName.candidate.uri;
     }
 
-    const match = await findBestMatch((query) => this.spotify.searchTracks(query), track);
+    // 인식 결과에서 온 이름이면 제목과 아티스트가 뒤집혀 있을 일이 없다.
+    const namedByRecognition = recognized?.title === track.title;
+    const match = await findBestMatch((query) => lookups.searchTracks(query), track, {
+      allowSwap: !namedByRecognition,
+    });
     if (!match) {
       await this.repository.markTrackNotFound(track.id);
       return null;
@@ -206,12 +230,12 @@ export class ConversionProcessor {
     return match.candidate.uri;
   }
 
-  private searchRecognized(song: RecognizedSong): Promise<MatchResult | null> {
+  private searchRecognized(song: RecognizedSong, lookups: SpotifyLookups): Promise<MatchResult | null> {
     const locale = song.searchLocale ?? undefined;
     return findBestMatch(
-      (query) => this.spotify.searchTracks(query, locale),
+      (query) => lookups.searchTracks(query, locale),
       { title: song.title, artist: song.artists.join(', ') || null },
-      { requireArtist: true },
+      { requireArtist: true, allowSwap: false },
     );
   }
 

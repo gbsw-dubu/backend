@@ -58,6 +58,9 @@ model Conversion {
   errorMessage   String?
   errorRetryable Boolean?
 
+  /// 이 작업이 외부 서비스에 보낸 요청 수(ApiUsage). 끝날 때(완료·실패) 저장한다.
+  apiUsage Json?
+
   /// 캐시 응답마다 갱신. 플레이리스트 한도 정리 순서의 기준.
   lastRequestedAt DateTime @default(now())
 

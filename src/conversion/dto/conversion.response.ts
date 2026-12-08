@@ -1,3 +1,4 @@
+import type { ApiUsage } from '../../common/http/api-usage.js';
 import type { Track } from '../../generated/prisma/client.js';
 import { MatchStatus } from '../../generated/prisma/enums.js';
 import type { ConversionWithTracks } from '../conversion.repository.js';
@@ -20,6 +21,8 @@ export interface ConversionResponse {
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;
+  /** 명세 밖 필드. 이 작업이 외부 서비스에 보낸 요청 수. 끝나기 전이나 이 필드가 생기기 전 작업은 null. */
+  apiUsage: ApiUsage | null;
 }
 
 export interface VideoResponse {
@@ -96,6 +99,7 @@ export function toConversionResponse(
     createdAt: toIsoSeconds(conversion.createdAt),
     updatedAt: toIsoSeconds(conversion.updatedAt),
     completedAt: conversion.completedAt ? toIsoSeconds(conversion.completedAt) : null,
+    apiUsage: (conversion.apiUsage as ApiUsage | null) ?? null,
   };
 }
 

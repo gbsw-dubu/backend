@@ -18,6 +18,11 @@
   .ok { color: #080; }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
   td, th { border-bottom: 1px solid #eee; padding: 4px 6px; text-align: left; }
+  .usage { margin: 10px 0; padding: 8px 10px; background: #f3f6ff; border-radius: 6px; }
+  .usage b { margin-right: 6px; }
+  .usage .api { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border: 1px solid #ccd5ee; border-radius: 10px; background: #fff; font-size: 13px; }
+  .usage .note { color: #666; font-size: 12px; }
+  .usage:empty { display: none; }
   .MATCHED { color: #080; } .NOT_FOUND { color: #c00; } .PENDING { color: #999; }
   pre { background: #f6f6f6; padding: 8px; overflow: auto; max-height: 320px; font-size: 12px; }
   #log div { font-family: ui-monospace, monospace; font-size: 12px; }
@@ -49,6 +54,7 @@
   <div id="progress"></div>
   <div id="playlist"></div>
   <div id="error" class="err"></div>
+  <div id="usage" class="usage"></div>
   <table id="tracks"></table>
 </div>
 
@@ -96,6 +102,7 @@ function render(httpStatus, c) {
     ? `✅ <a href="${esc(c.playlist.url)}" target="_blank" rel="noopener">${esc(c.playlist.name)}</a> (${c.playlist.trackCount}곡) · 찾음 ${c.stats.matchedTracks} / 못 찾음 ${c.stats.unmatchedTracks}`
     : '';
   $('error').textContent = c.error ? `${c.error.code}: ${c.error.message} (retryable: ${c.error.retryable})` : '';
+  $('usage').innerHTML = usageHtml(c);
   $('tracks').innerHTML = c.tracks.length
     ? '<tr><th>#</th><th>시작</th><th>아티스트</th><th>제목</th><th>상태</th><th>Spotify</th></tr>' +
       c.tracks.map((t) => `<tr><td>${t.position}</td><td>${t.startSec ?? ''}</td><td>${esc(t.artist)}</td><td>${esc(t.title)}</td>
@@ -104,12 +111,31 @@ function render(httpStatus, c) {
     : '';
 }
 
+/** 이 작업이 외부 서비스에 보낸 요청 수. 재시도·토큰 갱신 포함. */
+function usageHtml(c) {
+  const u = c.apiUsage;
+  const title = '<b>API 호출 수</b>';
+  if (!u) {
+    const why = c.pollAfterMs == null ? '기록 없음 (기록 기능을 넣기 전에 처리한 작업)' : '작업이 끝나면 표시합니다';
+    return `${title}<span class="note">${why}</span>`;
+  }
+  const apis = [
+    ['YouTube Data API', u.youtube],
+    ['YouTube 음원 다운로드', u.youtubeDownload],
+    ['Spotify', u.spotify],
+    ['AudD', `${u.audd} (차감 ${u.auddUnits})`],
+  ];
+  if (u.acrcloud) apis.push(['ACRCloud', u.acrcloud]);
+  const note = c.cached ? '<span class="note">처음 처리할 때 쓴 수</span>' : '';
+  return `${title}${apis.map(([name, n]) => `<span class="api">${name} <b>${n}</b></span>`).join('')}${note}`;
+}
+
 function renderHttpError(httpStatus, json) {
   $('result').hidden = false;
   $('http').textContent = `(HTTP ${httpStatus})`;
   $('status').textContent = '요청 거절';
   $('status').className = 'status err';
-  for (const id of ['video', 'progress', 'playlist', 'tracks']) $(id).innerHTML = '';
+  for (const id of ['video', 'progress', 'playlist', 'usage', 'tracks']) $(id).innerHTML = '';
   const e = json?.error;
   $('error').textContent = e ? `${e.code}: ${e.message}` : '알 수 없는 오류';
 }

@@ -43,6 +43,11 @@ export interface MatchOptions {
    * 사람이 적은 목록에는 쓰지 않는다. 한글 아티스트명과 영문 표기(아이유/IU)는 유사도가 0이다.
    */
   requireArtist?: boolean;
+  /**
+   * "제목 - 아티스트"로 뒤집어 적혔을 가능성을 보고 뒤집어서도 찾는다. 기본 true.
+   * 음원 인식 결과는 제목과 아티스트가 따로 오므로 뒤집힐 일이 없다. 검색 한 번을 아낀다.
+   */
+  allowSwap?: boolean;
 }
 
 interface Attempt {
@@ -53,12 +58,12 @@ interface Attempt {
 export async function findBestMatch(
   search: SearchTracks,
   track: { title: string; artist: string | null },
-  { requireArtist = false }: MatchOptions = {},
+  { requireArtist = false, allowSwap = true }: MatchOptions = {},
 ): Promise<MatchResult | null> {
   let best: { score: number; result: MatchResult } | null = null;
   const trackArtists = requireArtist && track.artist ? splitArtists(track.artist) : null;
 
-  for (const attempt of buildAttempts(track)) {
+  for (const attempt of buildAttempts(track, allowSwap)) {
     for (const candidate of await search(toSearchQuery(attempt.query))) {
       if (trackArtists && bestArtistSimilarity(trackArtists, candidate.artists) < MIN_ARTIST_SCORE) continue;
       const score = scoreCandidate(candidate, attempt.query);
@@ -73,17 +78,17 @@ export async function findBestMatch(
 /**
  * 검색 순서
  *   1. 아티스트 - 제목 (적힌 그대로)
- *   2. 제목 - 아티스트 (순서를 뒤집어서)
+ *   2. 제목 - 아티스트 (순서를 뒤집어서, allowSwap일 때만)
  *   3. 아티스트 없이 제목만
  */
-function buildAttempts(track: { title: string; artist: string | null }): Attempt[] {
+function buildAttempts(track: { title: string; artist: string | null }, allowSwap: boolean): Attempt[] {
   const title = cleanForSearch(track.title);
   const artist = track.artist ? cleanForSearch(track.artist) : null;
   if (!artist) return [{ query: { title, artist: null }, swapped: false }];
 
   return [
     { query: { title, artist }, swapped: false },
-    { query: { title: artist, artist: title }, swapped: true },
+    ...(allowSwap ? [{ query: { title: artist, artist: title }, swapped: true }] : []),
     { query: { title, artist: null }, swapped: false },
   ];
 }

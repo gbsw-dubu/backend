@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { countApiUsage } from '../common/http/api-usage.js';
 import { RecognitionError } from './recognition.client.js';
 
 const execFileAsync = promisify(execFile);
@@ -23,6 +24,7 @@ const COOKIES_FILE = resolve('youtube-cookies.txt');
 
 export interface AudioFile {
   path: string;
+  durationSec: number;
   remove(): Promise<void>;
 }
 
@@ -40,6 +42,7 @@ export class YtDlpAudioDownloader implements AudioDownloader {
     const remove = () => rm(dir, { recursive: true, force: true });
 
     try {
+      countApiUsage('youtubeDownload');
       const { stdout } = await execFileAsync(
         YT_DLP,
         [
@@ -58,17 +61,19 @@ export class YtDlpAudioDownloader implements AudioDownloader {
           '--output',
           join(dir, '%(id)s.%(ext)s'),
           '--print',
+          'after_move:duration',
+          '--print',
           'after_move:filepath',
           '--',
           `https://www.youtube.com/watch?v=${videoId}`,
         ],
         { timeout: DOWNLOAD_TIMEOUT_MS },
       );
-      const path = stdout.trim().split('\n').at(-1);
+      const [duration, path] = stdout.trim().split('\n').slice(-2);
       // --match-filter에 걸리면 오류 없이 아무것도 받지 않는다.
       if (!path)
         throw new RecognitionError(`영상이 ${MAX_VIDEO_SEC / 3600}시간보다 길어 음원 인식을 하지 않습니다.`);
-      return { path, remove };
+      return { path, durationSec: Number(duration) || 0, remove };
     } catch (error) {
       await remove();
       if (error instanceof RecognitionError) throw error;

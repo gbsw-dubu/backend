@@ -25,6 +25,7 @@ function conversion(overrides: Partial<ConversionWithTracks> = {}): ConversionWi
     errorCode: null,
     errorMessage: null,
     errorRetryable: null,
+    apiUsage: null,
     lastRequestedAt: createdAt,
     createdAt,
     updatedAt: createdAt,

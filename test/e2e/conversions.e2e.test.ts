@@ -4,6 +4,7 @@ import {
   RecognitionError,
   type RecognizedSong,
 } from '../../src/recognition/recognition.client.js';
+import { ConversionRepository } from '../../src/conversion/conversion.repository.js';
 import { SpotifyMockClient } from '../../src/spotify/spotify-mock.client.js';
 import { SpotifyError } from '../../src/spotify/spotify.client.js';
 import { clearDatabase, createTestApp, mockVideoId, type TestApp, youtubeUrl } from './test-app.js';
@@ -24,6 +25,7 @@ const POST_FIELDS = [
   'createdAt',
   'updatedAt',
   'completedAt',
+  'apiUsage',
 ];
 const GET_FIELDS = POST_FIELDS.filter((field) => field !== 'cached');
 const ISO_SECONDS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
@@ -80,6 +82,7 @@ describe('POST /api/v1/conversions → GET 폴링', () => {
       error: null,
       pollAfterMs: 2000,
       completedAt: null,
+      apiUsage: null,
     });
     expect(created.body.createdAt).toMatch(ISO_SECONDS);
 
@@ -97,6 +100,15 @@ describe('POST /api/v1/conversions → GET 폴링', () => {
     });
     expect(found.body.completedAt).toMatch(ISO_SECONDS);
     expect(found.body.playlist.url).toMatch(/^https:\/\/open\.spotify\.com\/playlist\//);
+    // mock 드라이버는 외부로 요청을 보내지 않는다.
+    expect(found.body.apiUsage).toEqual({
+      youtube: 0,
+      youtubeDownload: 0,
+      spotify: 0,
+      audd: 0,
+      auddUnits: 0,
+      acrcloud: 0,
+    });
   });
 
   it('곡마다 매칭 결과를 돌려준다. 못 찾은 곡은 spotify가 null', async () => {
@@ -344,6 +356,80 @@ describe('플레이리스트를 만든 뒤 실패', () => {
       status: 'COMPLETED',
       playlist: { spotifyPlaylistId: spotify.createdPlaylistIds[0], trackCount: 7 },
     });
+  });
+});
+
+describe('이전 변환에서 찾은 곡', () => {
+  class CountingSpotify extends SpotifyMockClient {
+    readonly searches: string[] = [];
+    constructor() {
+      super(0);
+    }
+    override async searchTracks(query: { title: string; artist: string | null }) {
+      this.searches.push(`${query.artist ?? ''} - ${query.title}`);
+      return super.searchTracks(query);
+    }
+  }
+
+  const spotify = new CountingSpotify();
+  let counting: TestApp;
+  beforeAll(async () => {
+    counting = await createTestApp({ spotify });
+  });
+  afterAll(async () => {
+    await counting.runner.whenIdle();
+    await counting.app.close();
+  });
+
+  async function convertWithCounting(videoId: string) {
+    const created = await counting
+      .http()
+      .post('/api/v1/conversions')
+      .send({ youtubeUrl: youtubeUrl(videoId) });
+    await counting.runner.whenIdle();
+    return (await counting.http().get(`/api/v1/conversions/${created.body.conversionId}`)).body;
+  }
+
+  it('다시 검색하지 않고 그대로 쓴다. 못 찾았던 곡만 다시 검색한다', async () => {
+    const first = await convertWithCounting(mockVideoId('dft'));
+    spotify.searches.length = 0;
+    const second = await convertWithCounting(mockVideoId('dft'));
+
+    expect(second.stats).toEqual(first.stats);
+    expect(second.tracks.map((track: { spotify: unknown }) => track.spotify)).toEqual(
+      first.tracks.map((track: { spotify: unknown }) => track.spotify),
+    );
+    expect(spotify.searches.length).toBeGreaterThan(0);
+    expect(spotify.searches.every((query) => query.includes('모르는'))).toBe(true);
+  });
+
+  it('"제목 - 아티스트"로 뒤집혀 저장된 곡도 찾고 swapped로 알린다', async () => {
+    const conversion = await counting.prisma.conversion.create({
+      data: { videoId: 'swapReuse01', isMock: true, status: 'COMPLETED' },
+    });
+    await counting.prisma.track.create({
+      data: {
+        conversionId: conversion.id,
+        position: 1,
+        rawText: '우원재 - 시차',
+        title: '시차',
+        artist: '우원재',
+        matchStatus: 'MATCHED',
+        spotifyTrackId: 'swap1',
+        spotifyUri: 'spotify:track:swap1',
+        spotifyTitle: '시차 (We Are)',
+        spotifyArtists: ['우원재'],
+        spotifyUrl: 'https://open.spotify.com/track/swap1',
+      },
+    });
+    const repository = counting.app.get(ConversionRepository);
+
+    expect(await repository.findPreviousMatch('우원재', '시차', true)).toMatchObject({
+      candidate: { id: 'swap1', artists: ['우원재'] },
+      swapped: true,
+    });
+    expect(await repository.findPreviousMatch('시차', '우원재', true)).toMatchObject({ swapped: false });
+    expect(await repository.findPreviousMatch('시차', '우원재', false)).toBeNull();
   });
 });
 

@@ -2,7 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../common/prisma/prisma.service.js';
 import { type Conversion, Prisma, type Track } from '../generated/prisma/client.js';
 import { MatchStatus, type TrackSource } from '../generated/prisma/enums.js';
+import type { ApiUsage } from '../common/http/api-usage.js';
 import type { CreatedPlaylist } from '../spotify/spotify.client.js';
+import type { MatchResult } from '../track/track-matcher.js';
 import type { ParsedTrack } from '../track/track-parser.js';
 import type { ConversionFailure } from './domain/conversion-failure.js';
 import { ConversionStatus, inProgressStatuses } from './domain/conversion-status.js';
@@ -68,6 +70,39 @@ export class ConversionRepository {
     });
     if (!failed?.playlistSpotifyId || !failed.playlistUrl) return null;
     return { id: failed.playlistSpotifyId, url: failed.playlistUrl };
+  }
+
+  /**
+   * 다른 변환에서 같은 이름으로 이미 찾은 곡. 있으면 Spotify를 다시 검색하지 않는다.
+   * 저장할 때 "제목 - 아티스트" 순서를 바로잡으므로, 뒤집힌 이름으로 찾았으면 swapped로 알린다.
+   */
+  async findPreviousMatch(
+    title: string,
+    artist: string | null,
+    isMock: boolean,
+  ): Promise<MatchResult | null> {
+    const names = artist
+      ? [
+          { title, artist },
+          { title: artist, artist: title },
+        ]
+      : [{ title, artist: null }];
+    const track = await this.prisma.track.findFirst({
+      where: { matchStatus: MatchStatus.MATCHED, conversion: { isMock }, OR: names },
+      orderBy: { conversion: { createdAt: 'desc' } },
+    });
+    if (!track?.spotifyTrackId || !track.spotifyUri || !track.spotifyTitle || !track.spotifyUrl) return null;
+
+    return {
+      candidate: {
+        id: track.spotifyTrackId,
+        uri: track.spotifyUri,
+        name: track.spotifyTitle,
+        artists: Array.isArray(track.spotifyArtists) ? track.spotifyArtists.map(String) : [],
+        url: track.spotifyUrl,
+      },
+      swapped: track.title !== title,
+    };
   }
 
   findTracks(conversionId: string): Promise<Track[]> {
@@ -147,6 +182,12 @@ export class ConversionRepository {
 
   async markTrackNotFound(trackId: string): Promise<void> {
     await this.prisma.track.update({ where: { id: trackId }, data: { matchStatus: MatchStatus.NOT_FOUND } });
+  }
+
+  /** 상태를 바꾸는 저장이 아니므로 touchLastRequested처럼 SQL로 이 컬럼만 바꿔 updatedAt을 그대로 둔다. */
+  async saveApiUsage(id: string, usage: ApiUsage): Promise<void> {
+    await this.prisma
+      .$executeRaw`UPDATE conversions SET apiUsage = ${JSON.stringify(usage)} WHERE id = ${id}`;
   }
 
   async savePlaylist(id: string, playlist: SavedPlaylist): Promise<void> {

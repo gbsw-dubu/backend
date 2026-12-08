@@ -1,5 +1,6 @@
 import { openAsBlob } from 'node:fs';
 import { basename } from 'node:path';
+import { countApiCall, countApiUsage } from '../common/http/api-usage.js';
 import { type AuddChunk, mergeChunks } from './audd-chunks.js';
 import { type RecognitionClient, RecognitionError, type RecognizedSong } from './recognition.client.js';
 import { type AudioDownloader, MAX_VIDEO_SEC } from './youtube-audio.downloader.js';
@@ -34,7 +35,9 @@ export class AuddApiClient implements RecognitionClient {
   async recognize(videoId: string): Promise<RecognizedSong[]> {
     const audio = await this.downloader.download(videoId);
     try {
-      return mergeChunks(await this.scan(audio.path));
+      const chunks = await this.scan(audio.path);
+      countApiUsage('auddUnits', auddUnits(audio.durationSec));
+      return mergeChunks(chunks);
     } finally {
       await audio.remove();
     }
@@ -51,6 +54,7 @@ export class AuddApiClient implements RecognitionClient {
 
     let response: Response;
     try {
+      countApiCall(ENDPOINT);
       response = await fetch(ENDPOINT, {
         method: 'POST',
         body: form,
@@ -67,4 +71,10 @@ export class AuddApiClient implements RecognitionClient {
     }
     return body.result ?? [];
   }
+}
+
+/** AudD가 차감하는 요청 수. 12초 조각을 EVERY_CHUNKS개 듣고 SKIP_CHUNKS개 건너뛰므로 1분에 1요청이다. */
+function auddUnits(durationSec: number): number {
+  const cycleSec = 12 * (EVERY_CHUNKS + SKIP_CHUNKS);
+  return Math.min(MAX_CHUNKS, Math.ceil(durationSec / cycleSec) * EVERY_CHUNKS);
 }
