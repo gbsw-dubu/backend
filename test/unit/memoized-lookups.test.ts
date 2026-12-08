@@ -7,6 +7,7 @@ function fakeSpotify() {
     searchTracks: vi.fn(async () => []),
     getTrack: vi.fn(async () => null),
     createPlaylist: vi.fn(),
+    uploadCover: vi.fn(),
     replaceTracks: vi.fn(),
   } satisfies SpotifyClient;
 }

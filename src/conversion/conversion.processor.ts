@@ -15,6 +15,7 @@ import { findBestMatch, type MatchResult, type TrackCandidate } from '../track/t
 import { type FoundTrack, fromRecognized, mergeWithRecognition } from '../track/track-merge.js';
 import { parseTrackList } from '../track/track-parser.js';
 import {
+  thumbnailUrls,
   type VideoInfo,
   YOUTUBE_CLIENT,
   type YoutubeClient,
@@ -261,16 +262,26 @@ export class ConversionProcessor {
     await this.repository.updateStatus(id, ConversionStatus.CREATING_PLAYLIST);
 
     const name = playlistName(video, videoId);
+    const reusable = await this.repository.findReusablePlaylist(videoId, isMock);
     const playlist =
-      (await this.repository.findReusablePlaylist(videoId, isMock)) ??
-      (await this.spotify.createPlaylist(name, `https://www.youtube.com/watch?v=${videoId}`));
+      reusable ?? (await this.spotify.createPlaylist(name, `https://www.youtube.com/watch?v=${videoId}`));
     await this.repository.savePlaylist(id, { spotifyId: playlist.id, url: playlist.url, name });
 
     // 같은 곡이 여러 번 나와도 플레이리스트에는 한 번만 넣는다.
     const uris = [...new Set(matchedUris)];
     await this.spotify.replaceTracks(playlist.id, uris);
+    if (!reusable) await this.uploadCover(id, playlist.id, videoId);
 
     await this.repository.complete(id, uris.length);
+  }
+
+  /** 표지는 꾸밈이라 실패해도 변환은 성공으로 끝낸다. */
+  private async uploadCover(id: string, playlistId: string, videoId: string): Promise<void> {
+    try {
+      await this.spotify.uploadCover(playlistId, thumbnailUrls(videoId));
+    } catch (error) {
+      this.logger.warn(`${id} 표지 업로드 실패: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   private toFailure(error: unknown): ConversionFailure {

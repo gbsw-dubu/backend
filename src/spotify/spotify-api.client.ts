@@ -1,5 +1,7 @@
+import { Logger } from '@nestjs/common';
 import { fetchWithRetry, sleep, UpstreamUnreachableError } from '../common/http/fetch-with-retry.js';
 import type { SearchQuery, TrackCandidate } from '../track/track-matcher.js';
+import { toCoverBase64 } from './playlist-cover.js';
 import type { SpotifyAccessToken } from './spotify-access-token.js';
 import { type CreatedPlaylist, type SpotifyClient, SpotifyError } from './spotify.client.js';
 
@@ -24,12 +26,15 @@ interface SearchResponse {
 
 interface PlaylistResponse {
   id: string;
+  public?: boolean;
   external_urls?: { spotify?: string };
 }
 
 interface RequestOptions {
   query?: Record<string, string>;
+  /** JSON으로 보낸다. 표지처럼 그대로 보낼 때는 rawBody를 쓴다. */
   body?: unknown;
+  rawBody?: { contentType: string; data: string };
   locale?: string;
 }
 
@@ -39,6 +44,8 @@ interface RequestOptions {
  * - Accept-Language를 보내지 않으면 한국 곡이 영문 표기("Through the Night / IU")로 와서 매칭이 안 된다.
  */
 export class SpotifyApiClient implements SpotifyClient {
+  private readonly logger = new Logger(SpotifyApiClient.name);
+
   constructor(
     private readonly accessToken: SpotifyAccessToken,
     private readonly locale: string,
@@ -68,10 +75,19 @@ export class SpotifyApiClient implements SpotifyClient {
     const playlist = await this.request<PlaylistResponse>('POST', '/me/playlists', {
       body: { name, description, public: true },
     });
+    if (playlist.public !== true) await this.makePublic(playlist.id);
     return {
       id: playlist.id,
       url: playlist.external_urls?.spotify ?? `https://open.spotify.com/playlist/${playlist.id}`,
     };
+  }
+
+  /** 표지 업로드에는 ugc-image-upload 권한이 필요하다. */
+  async uploadCover(playlistId: string, imageUrls: string[]): Promise<void> {
+    const image = await this.downloadFirst(imageUrls);
+    await this.request('PUT', `/playlists/${playlistId}/images`, {
+      rawBody: { contentType: 'image/jpeg', data: await toCoverBase64(image) },
+    });
   }
 
   async replaceTracks(playlistId: string, trackUris: string[]): Promise<void> {
@@ -82,13 +98,33 @@ export class SpotifyApiClient implements SpotifyClient {
     }
   }
 
+  /**
+   * public: true로 만들어도 비공개로 생기는 경우가 있어서, 응답이 공개가 아니면 한 번 더 바꾼다.
+   * 플레이리스트는 이미 생겼으므로 여기서 실패해도 변환은 계속한다.
+   */
+  private async makePublic(playlistId: string): Promise<void> {
+    try {
+      await this.request('PUT', `/playlists/${playlistId}`, { body: { public: true } });
+    } catch (error) {
+      this.logger.warn(`플레이리스트 ${playlistId} 공개 전환 실패: ${String(error)}`);
+    }
+  }
+
+  private async downloadFirst(urls: string[]): Promise<Buffer> {
+    for (const url of urls) {
+      const response = await fetchWithRetry(url).catch(() => null);
+      if (response?.ok) return Buffer.from(await response.arrayBuffer());
+    }
+    throw new SpotifyError(`표지 이미지를 받지 못했습니다: ${urls.join(', ')}`);
+  }
+
   /** 429는 Retry-After(최대 30초)만큼 기다렸다가, 401은 토큰을 새로 받아서 다시 보낸다. */
   private async request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
     const url = new URL(API_BASE + path);
     for (const [key, value] of Object.entries(options.query ?? {})) url.searchParams.set(key, value);
 
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      const response = await this.send(method, url, options.body, options.locale ?? this.locale);
+      const response = await this.send(method, url, options, options.locale ?? this.locale);
 
       if (response.status === 429) {
         const header = response.headers.get('retry-after');
@@ -107,24 +143,34 @@ export class SpotifyApiClient implements SpotifyClient {
         throw new SpotifyError(`Spotify ${method} ${path} 실패 (${response.status})`, response.status);
       }
 
-      return (response.status === 204 ? null : await response.json()) as T;
+      // 204, 표지 업로드의 202처럼 본문이 비어 있는 응답도 있다.
+      const text = await response.text();
+      return (text ? JSON.parse(text) : null) as T;
     }
     throw new SpotifyError(`Spotify ${method} ${path} 실패 (재시도 ${MAX_ATTEMPTS}회)`);
   }
 
-  private async send(method: string, url: URL, body: unknown, locale: string): Promise<Response> {
+  private async send(
+    method: string,
+    url: URL,
+    { body, rawBody }: RequestOptions,
+    locale: string,
+  ): Promise<Response> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${await this.accessToken.get()}`,
       'Accept-Language': locale,
     };
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    let payload: string | undefined;
+    if (rawBody) {
+      headers['Content-Type'] = rawBody.contentType;
+      payload = rawBody.data;
+    } else if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      payload = JSON.stringify(body);
+    }
 
     try {
-      return await fetchWithRetry(url, {
-        method,
-        headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
+      return await fetchWithRetry(url, { method, headers, body: payload });
     } catch (error) {
       if (error instanceof UpstreamUnreachableError) throw new SpotifyError(error.message);
       throw error;

@@ -44,6 +44,10 @@ export class SpotifyMockClient implements SpotifyClient {
     return { id, url: `https://open.spotify.com/playlist/${id}` };
   }
 
+  async uploadCover(_playlistId: string, _imageUrls: string[]): Promise<void> {
+    await sleep(this.delayMs);
+  }
+
   async replaceTracks(_playlistId: string, _trackUris: string[]): Promise<void> {
     await sleep(this.delayMs);
   }

@@ -11,6 +11,11 @@ export interface VideoInfo {
   description: string;
 }
 
+/** 화질 좋은 썸네일부터. maxresdefault는 없는 영상도 있다. */
+export function thumbnailUrls(videoId: string): string[] {
+  return ['maxresdefault', 'hqdefault'].map((name) => `https://i.ytimg.com/vi/${videoId}/${name}.jpg`);
+}
+
 export interface VideoComment {
   text: string;
   authorChannelId: string | null;

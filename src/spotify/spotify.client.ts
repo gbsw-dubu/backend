@@ -14,6 +14,8 @@ export interface SpotifyClient {
   getTrack(trackId: string): Promise<TrackCandidate | null>;
   /** 서비스 계정에 공개 플레이리스트를 만든다. */
   createPlaylist(name: string, description: string): Promise<CreatedPlaylist>;
+  /** imageUrls 중 처음 받아지는 이미지를 정사각형으로 잘라 표지로 올린다. */
+  uploadCover(playlistId: string, imageUrls: string[]): Promise<void>;
   /** 플레이리스트의 곡을 정확히 이 목록으로 바꾼다. 같은 목록으로 다시 불러도 결과가 같다. */
   replaceTracks(playlistId: string, trackUris: string[]): Promise<void>;
 }

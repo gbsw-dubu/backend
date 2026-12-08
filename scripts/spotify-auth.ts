@@ -16,7 +16,8 @@ import { join } from 'node:path';
 
 const PORT = 8888;
 const REDIRECT_URI = `http://127.0.0.1:${PORT}/callback`;
-const SCOPE = 'playlist-modify-public';
+// 표지 업로드에 ugc-image-upload가 필요하다. 비공개로 생긴 플리를 고칠 때를 위해 private도 받는다.
+const SCOPE = 'playlist-modify-public playlist-modify-private ugc-image-upload';
 const ENV_PATH = join(import.meta.dirname, '..', '.env');
 
 interface TokenResponse {

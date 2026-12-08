@@ -13,7 +13,7 @@ npm run dev               # http://localhost:3000
 
 - 테스트 페이지: `http://localhost:3000/` (`public/index.html`. 앱 대신 API를 눌러 보는 용도)
 - API: `POST /api/v1/conversions`, `GET /api/v1/conversions/{id}`, `GET /api/v1/health`
-- Spotify refresh token 발급: `npm run spotify:auth` (`.env`에 client id/secret을 먼저 넣는다)
+- Spotify refresh token 발급: `npm run spotify:auth` (`.env`에 client id/secret을 먼저 넣는다). 권한은 `playlist-modify-public playlist-modify-private ugc-image-upload`이고, 권한을 바꾸면 다시 받아야 한다.
 - 음원 인식(AudD): `.env`에 `RECOGNITION_DRIVER=audd`와 `AUDD_API_TOKEN`(https://dashboard.audd.io)을 넣는다. 영상 음원을 내려받으려면 `yt-dlp`가 필요하다(`brew install yt-dlp`).
 - 음원 인식(ACRCloud, 예비): `RECOGNITION_DRIVER=acrcloud`. 컨테이너는 `npm run acrcloud:setup`으로 만든다(`.env`에 `ACRCLOUD_TOKEN`을 먼저 넣는다. 콘솔 Account → Developer Settings에서 File Scanning 권한으로 발급)
 
@@ -139,5 +139,7 @@ mock YouTube는 videoId 앞글자로 시나리오를 고른다(테스트 페이�
 - **음원 인식 우선**: PLAN은 곡 목록이 없을 때만 음원 인식을 쓰지만, 실제 인식(AudD·ACRCloud)을 켜면 먼저 인식한다. 설명란 문자열 매칭은 엉뚱한 곡을 골라도 알아챌 방법이 없다. 대가는 처리 시간과 인식 요금이다(AudD 무료 300요청 = 50분 영상 약 6개).
 - **음원 인식 공급자는 AudD**: 명세의 이름(source `ACRCLOUD`, 실패 코드 `ACRCLOUD_FAILED`)은 그대로 두고 "음원 인식"이라는 뜻으로 쓴다.
 - **mock 음원 인식과 실제 Spotify는 같이 못 쓴다**: Spotify가 real이면 가짜 곡이 실제 플레이리스트에 들어가지 않도록 mock 대신 off가 된다. off면 음원 인식 단계가 `ACRCLOUD_FAILED`(retryable)로 끝난다.
+- **플레이리스트 표지 = 영상 썸네일**: 새로 만든 플레이리스트에만 썸네일(maxresdefault → hqdefault)을 검은 띠를 잘라 640px 정사각형 JPEG로 올린다(`PUT /playlists/{id}/images`, Spotify 요청 +1). refresh token에 `ugc-image-upload` 권한이 있어야 하고, 실패해도 변환은 `COMPLETED`로 끝난다. 재사용한 플레이리스트의 표지는 건드리지 않는다.
+- **공개 보정**: 만들 때 `public: true`를 보내도 응답이 공개가 아니면 `PUT /playlists/{id}`로 한 번 더 바꾼다(그때만 +1). 비공개 플리를 고치려면 `playlist-modify-private` 권한이 필요하다.
 - **플레이리스트 한도 정리(`MAX_PLAYLISTS`) 없음**: `lastRequestedAt` 컬럼과 갱신만 있다.
 - 로거는 Nest 기본 Logger (pino 아님).
