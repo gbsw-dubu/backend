@@ -140,6 +140,6 @@ mock YouTube는 videoId 앞글자로 시나리오를 고른다(테스트 페이�
 - **음원 인식 공급자는 AudD**: 명세의 이름(source `ACRCLOUD`, 실패 코드 `ACRCLOUD_FAILED`)은 그대로 두고 "음원 인식"이라는 뜻으로 쓴다.
 - **mock 음원 인식과 실제 Spotify는 같이 못 쓴다**: Spotify가 real이면 가짜 곡이 실제 플레이리스트에 들어가지 않도록 mock 대신 off가 된다. off면 음원 인식 단계가 `ACRCLOUD_FAILED`(retryable)로 끝난다.
 - **플레이리스트 표지 = 영상 썸네일**: 새로 만든 플레이리스트에만 썸네일(maxresdefault → hqdefault)을 검은 띠를 잘라 640px 정사각형 JPEG로 올린다(`PUT /playlists/{id}/images`, Spotify 요청 +1). refresh token에 `ugc-image-upload` 권한이 있어야 하고, 실패해도 변환은 `COMPLETED`로 끝난다. 재사용한 플레이리스트의 표지는 건드리지 않는다.
-- **공개 보정**: 만들 때 `public: true`를 보내도 응답이 공개가 아니면 `PUT /playlists/{id}`로 한 번 더 바꾼다(그때만 +1). 비공개 플리를 고치려면 `playlist-modify-private` 권한이 필요하다.
+- **공개 보정**: 만들 때 `public: true`를 보내도 비공개로 저장되고, 생성 응답은 공개라고 오기도 한다. 그래서 만든 뒤 항상 `PUT /playlists/{id}`로 공개로 바꾼다(Spotify 요청 +1). 비공개 플리를 바꾸는 것이라 `playlist-modify-private` 권한이 필요하다.
 - **플레이리스트 한도 정리(`MAX_PLAYLISTS`) 없음**: `lastRequestedAt` 컬럼과 갱신만 있다.
 - 로거는 Nest 기본 Logger (pino 아님).

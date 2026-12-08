@@ -64,18 +64,10 @@ describe('SpotifyApiClient.getTrack', () => {
 });
 
 describe('SpotifyApiClient.createPlaylist', () => {
-  it('공개로 생겼으면 그대로 쓴다', async () => {
-    const fetch = vi.fn().mockResolvedValue(Response.json({ id: 'p1', public: true }));
-    vi.stubGlobal('fetch', fetch);
-
-    await new SpotifyApiClient(token, 'ko').createPlaylist('이름', '설명');
-    expect(fetch).toHaveBeenCalledTimes(1);
-  });
-
-  it('비공개로 생기면 공개로 바꾼다', async () => {
+  it('만든 뒤 공개로 한 번 더 바꾼다', async () => {
     const fetch = vi
       .fn()
-      .mockResolvedValueOnce(Response.json({ id: 'p1', public: false }))
+      .mockResolvedValueOnce(Response.json({ id: 'p1', public: true }))
       .mockResolvedValueOnce(new Response(null, { status: 200 }));
     vi.stubGlobal('fetch', fetch);
 

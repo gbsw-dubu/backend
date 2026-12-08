@@ -26,7 +26,6 @@ interface SearchResponse {
 
 interface PlaylistResponse {
   id: string;
-  public?: boolean;
   external_urls?: { spotify?: string };
 }
 
@@ -75,7 +74,7 @@ export class SpotifyApiClient implements SpotifyClient {
     const playlist = await this.request<PlaylistResponse>('POST', '/me/playlists', {
       body: { name, description, public: true },
     });
-    if (playlist.public !== true) await this.makePublic(playlist.id);
+    await this.makePublic(playlist.id);
     return {
       id: playlist.id,
       url: playlist.external_urls?.spotify ?? `https://open.spotify.com/playlist/${playlist.id}`,
@@ -99,7 +98,8 @@ export class SpotifyApiClient implements SpotifyClient {
   }
 
   /**
-   * public: true로 만들어도 비공개로 생기는 경우가 있어서, 응답이 공개가 아니면 한 번 더 바꾼다.
+   * public: true로 만들어도 비공개로 저장된다. 생성 응답도 믿을 수 없어서 만든 뒤 항상 한 번 더 바꾼다.
+   * 비공개 플리를 바꾸는 것이라 playlist-modify-private 권한이 필요하다.
    * 플레이리스트는 이미 생겼으므로 여기서 실패해도 변환은 계속한다.
    */
   private async makePublic(playlistId: string): Promise<void> {
