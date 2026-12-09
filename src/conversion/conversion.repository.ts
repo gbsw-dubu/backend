@@ -16,6 +16,14 @@ export interface NewConversion {
   isMock: boolean;
 }
 
+export interface NewConversionRequest {
+  videoId: string;
+  conversionId: string;
+  ipHash: string;
+  requestDay: string;
+  requestedAt: Date;
+}
+
 export interface VideoSummary {
   title: string;
   channelTitle: string;
@@ -139,6 +147,16 @@ export class ConversionRepository {
    */
   async touchLastRequested(id: string): Promise<void> {
     await this.prisma.$executeRaw`UPDATE conversions SET lastRequestedAt = ${new Date()} WHERE id = ${id}`;
+  }
+
+  /** 같은 IP·영상·날의 요청은 한 번만 남긴다. 이미 있으면 조용히 넘긴다. */
+  async recordRequest(request: NewConversionRequest): Promise<void> {
+    try {
+      await this.prisma.conversionRequest.create({ data: request });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return;
+      throw error;
+    }
   }
 
   // ---------------------------------------------------------------------------

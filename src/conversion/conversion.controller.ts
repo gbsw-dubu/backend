@@ -1,5 +1,7 @@
-import { Body, Controller, Get, HttpStatus, Param, Post, Res, UseGuards } from '@nestjs/common';
-import type { Response } from 'express';
+import { Body, Controller, Get, HttpStatus, Param, Post, Req, Res, UseGuards } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { AppConfig } from '../common/config/app-config.js';
+import { clientIp } from '../common/http/client-ip.js';
 import { PostRateLimitGuard } from '../common/guard/post-rate-limit.guard.js';
 import { ConversionService } from './conversion.service.js';
 import { type ConversionResponse, toConversionResponse } from './dto/conversion.response.js';
@@ -7,7 +9,10 @@ import { CreateConversionRequest } from './dto/create-conversion.request.js';
 
 @Controller('api/v1/conversions')
 export class ConversionController {
-  constructor(private readonly conversionService: ConversionService) {}
+  constructor(
+    private readonly conversionService: ConversionService,
+    private readonly config: AppConfig,
+  ) {}
 
   /**
    * 변환을 요청한다.
@@ -18,9 +23,11 @@ export class ConversionController {
   @UseGuards(PostRateLimitGuard)
   async create(
     @Body() request: CreateConversionRequest,
+    @Req() httpRequest: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<ConversionResponse> {
-    const { conversion, outcome } = await this.conversionService.requestConversion(request.youtubeUrl);
+    const ip = clientIp(httpRequest, this.config.trustProxy > 0);
+    const { conversion, outcome } = await this.conversionService.requestConversion(request.youtubeUrl, ip);
     const cached = outcome === 'CACHED';
 
     if (!cached) {

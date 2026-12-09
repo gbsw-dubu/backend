@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { AppConfig } from '../common/config/app-config.js';
 import { ApiException } from '../common/error/api.exception.js';
+import { hashClientIp } from '../common/http/client-ip.js';
+import { kstDay } from '../leaderboard/leaderboard-period.js';
 import { ConversionJobRunner } from './conversion-job.runner.js';
 import {
   type ConversionWithTracks,
@@ -30,17 +32,46 @@ export interface ConversionRequestResult {
 
 @Injectable()
 export class ConversionService {
+  private readonly logger = new Logger(ConversionService.name);
+
   constructor(
     private readonly repository: ConversionRepository,
     private readonly runner: ConversionJobRunner,
     private readonly config: AppConfig,
   ) {}
 
+  /** 결과를 정한 뒤 요청을 기록한다. 기록이 실패해도 변환 응답은 막지 않는다. */
+  async requestConversion(youtubeUrl: string, clientIp: string): Promise<ConversionRequestResult> {
+    const result = await this.processRequest(youtubeUrl);
+    await this.recordRequest(result, clientIp);
+    return result;
+  }
+
+  private async recordRequest({ conversion }: ConversionRequestResult, clientIp: string): Promise<void> {
+    if (clientIp === 'unknown') this.logger.warn('클라이언트 IP를 알 수 없어 "unknown"으로 기록합니다.');
+    try {
+      const requestedAt = new Date();
+      const requestDay = kstDay(requestedAt);
+      await this.repository.recordRequest({
+        videoId: conversion.videoId,
+        conversionId: conversion.id,
+        ipHash: hashClientIp(clientIp, requestDay),
+        requestDay,
+        requestedAt,
+      });
+    } catch (error) {
+      this.logger.error(
+        `변환 요청 기록에 실패했습니다: ${conversion.videoId}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
+  }
+
   /**
    * 같은 영상은 한 번만 처리한다.
    * dedupKey(=videoId) UNIQUE 제약이 동시 요청을 막고, 경쟁에서 진 요청은 이긴 쪽 작업을 다시 읽는다.
    */
-  async requestConversion(youtubeUrl: string): Promise<ConversionRequestResult> {
+  private async processRequest(youtubeUrl: string): Promise<ConversionRequestResult> {
     const videoId = extractVideoId(youtubeUrl);
     const isMock = this.config.usesMockData;
 

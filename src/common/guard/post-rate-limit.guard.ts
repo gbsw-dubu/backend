@@ -2,6 +2,7 @@ import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/com
 import type { Request, Response } from 'express';
 import { AppConfig } from '../config/app-config.js';
 import { ApiException } from '../error/api.exception.js';
+import { clientIp } from '../http/client-ip.js';
 
 const WINDOW_MS = 60_000;
 
@@ -28,19 +29,13 @@ export class PostRateLimitGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<Request>();
-    const window = this.currentWindow(this.clientIp(request));
+    const window = this.currentWindow(clientIp(request, this.behindProxy));
     window.count += 1;
     if (window.count <= this.limit) return true;
 
     const retryAfterSec = Math.max(1, Math.ceil((window.startedAt + WINDOW_MS - Date.now()) / 1000));
     context.switchToHttp().getResponse<Response>().setHeader('Retry-After', String(retryAfterSec));
     throw ApiException.rateLimited(retryAfterSec);
-  }
-
-  /** 게이트웨이(weirdhost 등)는 방문자 IP를 X-Real-IP에 담아 준다. 프록시 뒤가 아니면 위조할 수 있으니 믿지 않는다. */
-  private clientIp(request: Request): string {
-    const realIp = this.behindProxy ? request.headers['x-real-ip'] : undefined;
-    return (typeof realIp === 'string' && realIp) || request.ip || 'unknown';
   }
 
   private currentWindow(ip: string): Window {
