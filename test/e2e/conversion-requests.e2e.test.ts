@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ConversionRepository } from '../../src/conversion/conversion.repository.js';
-import { kstDay } from '../../src/leaderboard/leaderboard-period.js';
+import { kstDay } from '../../src/common/time/kst.js';
 import { clearDatabase, createTestApp, mockVideoId, type TestApp, youtubeUrl } from './test-app.js';
 
 let t: TestApp;
@@ -53,6 +53,17 @@ describe('변환 요청 기록', () => {
     expect(await t.prisma.conversionRequest.count({ where: { videoId } })).toBe(1);
   });
 
+  it('완료된 영상을 새 IP가 요청하면(200 캐시 응답) 그 요청도 기록한다', async () => {
+    const videoId = mockVideoId('dft');
+    expect((await post(videoId, '1.1.1.1')).status).toBe(202);
+    await t.runner.whenIdle();
+    const before = await t.prisma.conversionRequest.count({ where: { videoId } });
+
+    expect((await post(videoId, '4.4.4.4')).status).toBe(200);
+
+    expect(await t.prisma.conversionRequest.count({ where: { videoId } })).toBe(before + 1);
+  });
+
   it('다른 IP면 따로 센다', async () => {
     const videoId = mockVideoId('dft');
     await post(videoId, '1.1.1.1');
@@ -75,8 +86,11 @@ describe('변환 요청 기록', () => {
 
   it('기록이 실패해도 변환 응답은 나간다', async () => {
     const videoId = mockVideoId('dft');
-    vi.spyOn(t.app.get(ConversionRepository), 'recordRequest').mockRejectedValueOnce(new Error('db down'));
+    const spy = vi
+      .spyOn(t.app.get(ConversionRepository), 'recordRequest')
+      .mockRejectedValueOnce(new Error('db down'));
 
     expect((await post(videoId, '3.3.3.3')).status).toBe(202);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

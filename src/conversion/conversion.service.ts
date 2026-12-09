@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AppConfig } from '../common/config/app-config.js';
 import { ApiException } from '../common/error/api.exception.js';
 import { hashClientIp } from '../common/http/client-ip.js';
-import { kstDay } from '../leaderboard/leaderboard-period.js';
+import { kstDay } from '../common/time/kst.js';
 import { ConversionJobRunner } from './conversion-job.runner.js';
 import {
   type ConversionWithTracks,

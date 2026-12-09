@@ -1,4 +1,5 @@
 import { ApiException } from '../common/error/api.exception.js';
+import { KST_OFFSET_MS } from '../common/time/kst.js';
 import { LeaderboardPeriod } from '../generated/prisma/enums.js';
 
 export type PeriodPath = 'day' | 'week' | 'month' | 'year';
@@ -19,7 +20,6 @@ export const LEADERBOARD_SIZE = 20;
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
-const KST_OFFSET_MS = 9 * HOUR_MS;
 
 const PATH_TO_PERIOD: Record<PeriodPath, LeaderboardPeriod> = {
   day: LeaderboardPeriod.DAY,
@@ -58,8 +58,4 @@ export function periodRange(period: LeaderboardPeriod, now: Date): PeriodRange {
 
 export function nextUpdateAt(now: Date): Date {
   return new Date((Math.floor(now.getTime() / UPDATE_INTERVAL_MS) + 1) * UPDATE_INTERVAL_MS);
-}
-
-export function kstDay(date: Date): string {
-  return new Date(date.getTime() + KST_OFFSET_MS).toISOString().slice(0, 10);
 }

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiException } from '../../src/common/error/api.exception.js';
 import {
-  kstDay,
   nextUpdateAt,
   parsePeriod,
   periodRange,
@@ -31,11 +30,6 @@ describe('leaderboard-period', () => {
     expect(nextUpdateAt(now)).toEqual(new Date('2026-12-09T06:00:00Z'));
     expect(nextUpdateAt(new Date('2026-12-09T06:00:00Z'))).toEqual(new Date('2026-12-09T09:00:00Z'));
     expect(nextUpdateAt(new Date('2026-12-09T22:59:59Z'))).toEqual(new Date('2026-12-10T00:00:00Z'));
-  });
-
-  it('kstDay는 KST 날짜', () => {
-    expect(kstDay(new Date('2026-12-09T14:59:59Z'))).toBe('2026-12-09');
-    expect(kstDay(new Date('2026-12-09T15:00:00Z'))).toBe('2026-12-10');
   });
 
   it('parsePeriod는 소문자 4개만 받는다', () => {
