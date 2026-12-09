@@ -1,5 +1,6 @@
 import type { Conversion } from '../../src/generated/prisma/client.js';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LeaderboardRepository } from '../../src/leaderboard/leaderboard.repository.js';
 import { LeaderboardService } from '../../src/leaderboard/leaderboard.service.js';
 import { clearDatabase, createTestApp, mockVideoId, type TestApp } from './test-app.js';
 
@@ -16,6 +17,10 @@ beforeAll(async () => {
 });
 
 beforeEach(() => clearDatabase(t.prisma));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 afterAll(async () => {
   await t.runner.whenIdle();
@@ -94,11 +99,13 @@ describe('리더보드 계산', () => {
     const failed = mockVideoId('dft');
     const processing = mockVideoId('dft');
     const real = mockVideoId('dft');
+    const noPlaylist = mockVideoId('dft');
     const cases: [string, ConversionOverrides][] = [
       [ok, {}],
       [failed, { status: 'FAILED' }],
       [processing, { status: 'MATCHING' }],
       [real, { isMock: false }],
+      [noPlaylist, { playlistSpotifyId: null }],
     ];
     for (const [videoId, overrides] of cases) {
       const conv = await completedConversion(videoId, overrides);
@@ -142,9 +149,11 @@ describe('리더보드 계산', () => {
     const conv = await completedConversion(videoId);
     await addRequests(videoId, conv.id, [ago(HOUR), ago(2 * HOUR)]);
 
+    const countRequests = vi.spyOn(t.app.get(LeaderboardRepository), 'countRequests');
     const [a, b] = await Promise.all([service.refreshAll(now), service.refreshAll(now)]);
 
     expect(a).toEqual(b);
+    expect(countRequests).toHaveBeenCalledTimes(4);
     const entries = await t.prisma.leaderboardEntry.findMany({ where: { period: 'DAY' } });
     expect(entries).toHaveLength(1);
     expect(new Set(entries.map((e) => e.rank)).size).toBe(entries.length);
