@@ -1,7 +1,6 @@
 import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { existsSync, rmSync } from 'node:fs';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { countApiUsage } from '../common/http/api-usage.js';
@@ -21,6 +20,11 @@ const YT_DLP = existsSync('bin/yt-dlp') ? resolve('bin/yt-dlp') : 'yt-dlp';
  * 있으면 그 쿠키로 받는다. 서버를 다시 띄우지 않아도 파일을 올리거나 바꾸면 다음 요청부터 쓴다.
  */
 const COOKIES_FILE = resolve('youtube-cookies.txt');
+/**
+ * 음원을 받는 폴더. 서버의 /tmp는 100MB tmpfs라 1~2시간 영상이 "No space left on device"로 실패했다(2026-12).
+ * 앱 폴더 디스크는 재시작해도 비워지지 않으므로, 받는 도중 재시작돼 남은 파일은 서버가 뜰 때 지운다.
+ */
+const WORK_DIR = resolve('.tmp/audio');
 
 export interface AudioFile {
   path: string;
@@ -33,12 +37,17 @@ export interface AudioDownloader {
 }
 
 /**
- * yt-dlp로 YouTube 영상의 음원만 임시 폴더에 내려받는다. 서버에 yt-dlp가 설치되어 있어야 한다.
+ * yt-dlp로 YouTube 영상의 음원만 작업 폴더 아래 임시 폴더에 내려받는다. 서버에 yt-dlp가 설치되어 있어야 한다.
  * YouTube 약관은 다운로드를 허용하지 않고, 클라우드 서버 IP는 봇으로 막히기 쉽다.
  */
 export class YtDlpAudioDownloader implements AudioDownloader {
+  constructor(private readonly workDir = WORK_DIR) {
+    rmSync(workDir, { recursive: true, force: true });
+  }
+
   async download(videoId: string): Promise<AudioFile> {
-    const dir = await mkdtemp(join(tmpdir(), 'dubu-audio-'));
+    await mkdir(this.workDir, { recursive: true });
+    const dir = await mkdtemp(join(this.workDir, 'dubu-audio-'));
     const remove = () => rm(dir, { recursive: true, force: true });
 
     try {
