@@ -61,6 +61,9 @@ export function youtubeUrl(videoId: string): string {
 }
 
 export async function clearDatabase(prisma: PrismaService): Promise<void> {
+  await prisma.leaderboardEntry.deleteMany();
+  await prisma.leaderboardSnapshot.deleteMany();
+  await prisma.conversionRequest.deleteMany();
   await prisma.track.deleteMany();
   await prisma.conversion.deleteMany();
 }

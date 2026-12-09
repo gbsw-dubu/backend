@@ -68,7 +68,9 @@ model Conversion {
   updatedAt   DateTime  @updatedAt
   completedAt DateTime?
 
-  tracks Track[]
+  tracks             Track[]
+  requests           ConversionRequest[]
+  leaderboardEntries LeaderboardEntry[]
 
   @@index([videoId])
   @@index([status])
@@ -95,4 +97,61 @@ model Track {
 
   @@unique([conversionId, position])
   @@map("tracks")
+}
+
+enum LeaderboardPeriod {
+  DAY   // 최근 24시간
+  WEEK  // 최근 7일
+  MONTH // 이번 달 1일 0시(KST)부터
+  YEAR  // 올해 1월 1일 0시(KST)부터
+}
+
+/// 변환 요청 기록. POST /conversions가 받아들인 요청마다 1행.
+/// 같은 IP가 같은 영상을 같은 날(KST) 다시 요청하면 새 행을 만들지 않는다.
+model ConversionRequest {
+  id           Int         @id @default(autoincrement())
+  videoId      String
+  /// 이 요청에 응답한 작업. 변환 행이 지워져도 요청 기록은 남는다.
+  conversionId String?
+  conversion   Conversion? @relation(fields: [conversionId], references: [id], onDelete: SetNull)
+  /// 클라이언트 IP의 해시. 실제 IP는 저장하지 않는다.
+  ipHash       String
+  /// KST 날짜 "2026-12-09". 하루 1번 제한의 기준.
+  requestDay   String
+  requestedAt  DateTime    @default(now())
+
+  @@unique([videoId, ipHash, requestDay])
+  @@index([requestedAt])
+  @@map("conversion_requests")
+}
+
+/// 기간별 마지막 계산 결과. 기간마다 1행이고, 다시 계산하면 통째로 바꾼다.
+model LeaderboardSnapshot {
+  period     LeaderboardPeriod @id
+  /// 집계 구간 [rangeStart, rangeEnd)
+  rangeStart DateTime
+  rangeEnd   DateTime
+  computedAt DateTime
+
+  entries LeaderboardEntry[]
+
+  @@map("leaderboard_snapshots")
+}
+
+/// 순위 한 줄. 1~20위.
+model LeaderboardEntry {
+  id              Int                 @id @default(autoincrement())
+  period          LeaderboardPeriod
+  snapshot        LeaderboardSnapshot @relation(fields: [period], references: [period], onDelete: Cascade)
+  rank            Int
+  videoId         String
+  /// 화면에 보여 줄 완료된 변환. 영상·플레이리스트 정보는 조회할 때 이 행에서 읽는다.
+  conversionId    String
+  conversion      Conversion          @relation(fields: [conversionId], references: [id], onDelete: Cascade)
+  requestCount    Int
+  /// 동점일 때 순서를 정한 값(구간 안 마지막 요청 시각)
+  lastRequestedAt DateTime
+
+  @@unique([period, rank])
+  @@map("leaderboard_entries")
 }
