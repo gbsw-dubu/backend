@@ -48,6 +48,15 @@
   <button id="random">새 videoId</button>
 </div>
 
+<div class="samples">
+  리더보드:
+  <button class="board" data-period="day">day</button>
+  <button class="board" data-period="week">week</button>
+  <button class="board" data-period="month">month</button>
+  <button class="board" data-period="year">year</button>
+  <button id="refresh">지금 갱신</button>
+</div>
+
 <div class="box" id="result" hidden>
   <div><span class="status" id="status"></span> <span id="http"></span></div>
   <div id="video"></div>
@@ -158,6 +167,14 @@ async function poll(id) {
   }
   pollTimer = setTimeout(() => poll(id), json.pollAfterMs);
 }
+
+async function showBoard(method, path) {
+  await call(method, path);
+  $('json').parentElement.open = true;
+}
+document.querySelectorAll('button.board').forEach((b) =>
+  b.addEventListener('click', () => showBoard('GET', `/leaderboards/${b.dataset.period}`)));
+$('refresh').addEventListener('click', () => showBoard('POST', '/leaderboards/refresh'));
 
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();

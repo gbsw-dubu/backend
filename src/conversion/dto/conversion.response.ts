@@ -1,5 +1,5 @@
 import type { ApiUsage } from '../../common/http/api-usage.js';
-import type { Track } from '../../generated/prisma/client.js';
+import type { Conversion, Track } from '../../generated/prisma/client.js';
 import { MatchStatus } from '../../generated/prisma/enums.js';
 import type { ConversionWithTracks } from '../conversion.repository.js';
 import { ConversionStatus, pollAfterMs } from '../domain/conversion-status.js';
@@ -103,7 +103,7 @@ export function toConversionResponse(
   };
 }
 
-function toVideo(conversion: ConversionWithTracks): VideoResponse | null {
+export function toVideo(conversion: Conversion): VideoResponse | null {
   const { videoId, videoTitle, channelTitle, thumbnailUrl } = conversion;
   if (videoTitle === null || channelTitle === null || thumbnailUrl === null) return null;
   return { videoId, title: videoTitle, channelTitle, thumbnailUrl };
@@ -114,7 +114,7 @@ function toProgress(tracks: Track[]): ProgressResponse {
   return { processedTracks: processed, totalTracks: tracks.length };
 }
 
-function toPlaylist(conversion: ConversionWithTracks): PlaylistResponse | null {
+export function toPlaylist(conversion: Conversion): PlaylistResponse | null {
   const { playlistSpotifyId, playlistUrl, playlistName, playlistTrackCount } = conversion;
   if (!playlistSpotifyId || !playlistUrl || !playlistName || playlistTrackCount === null) return null;
   return {
@@ -169,7 +169,7 @@ function toError(conversion: ConversionWithTracks): ErrorResponse | null {
 }
 
 /** 명세 예시처럼 밀리초 없이 "2026-12-07T01:02:03Z" 형태로 */
-function toIsoSeconds(date: Date): string {
+export function toIsoSeconds(date: Date): string {
   return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 

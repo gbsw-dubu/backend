@@ -12,7 +12,7 @@ npm run dev               # http://localhost:3000
 ```
 
 - 테스트 페이지: `http://localhost:3000/` (`public/index.html`. 앱 대신 API를 눌러 보는 용도)
-- API: `POST /api/v1/conversions`, `GET /api/v1/conversions/{id}`, `GET /api/v1/health`
+- API: `POST /api/v1/conversions`, `GET /api/v1/conversions/{id}`, `GET /api/v1/leaderboards/{day|week|month|year}`, `POST /api/v1/leaderboards/refresh`(테스트용), `GET /api/v1/health`
 - Spotify refresh token 발급: `npm run spotify:auth` (`.env`에 client id/secret을 먼저 넣는다). 권한은 `playlist-modify-public playlist-modify-private ugc-image-upload`이고, 권한을 바꾸면 다시 받아야 한다.
 - 음원 인식(AudD): `.env`에 `RECOGNITION_DRIVER=audd`와 `AUDD_API_TOKEN`(https://dashboard.audd.io)을 넣는다. 영상 음원을 내려받으려면 `yt-dlp`가 필요하다(`brew install yt-dlp`).
 - 음원 인식(ACRCloud, 예비): `RECOGNITION_DRIVER=acrcloud`. 컨테이너는 `npm run acrcloud:setup`으로 만든다(`.env`에 `ACRCLOUD_TOKEN`을 먼저 넣는다. 콘솔 Account → Developer Settings에서 File Scanning 권한으로 발급)
@@ -143,3 +143,4 @@ mock YouTube는 videoId 앞글자로 시나리오를 고른다(테스트 페이�
 - **공개 보정**: 만들 때 `public: true`를 보내도 비공개로 저장되고, 생성 응답은 공개라고 오기도 한다. 그래서 만든 뒤 항상 `PUT /playlists/{id}`로 공개로 바꾼다(Spotify 요청 +1). 비공개 플리를 바꾸는 것이라 `playlist-modify-private` 권한이 필요하다.
 - **플레이리스트 한도 정리(`MAX_PLAYLISTS`) 없음**: `lastRequestedAt` 컬럼과 갱신만 있다.
 - 로거는 Nest 기본 Logger (pino 아님).
+- **리더보드**: 요청 기록(IP당 영상당 하루 1건)과 3시간마다 계산하는 순위 스냅샷. 설계는 `docs/leaderboard.md`.
